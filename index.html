@@ -222,13 +222,14 @@
   <div class="controls">
     <button class="btn primary" id="btnWave">▶ Welle 1 starten</button>
     <button class="btn" id="btnHQ"></button>
+    <button class="btn" id="btnAbility">🏹 Fähigkeit (F)</button>
   </div>
   <p class="preview" id="wavePreview"></p>
   <section id="inspector"></section>
 </aside>
 
 <div id="buildHint" class="plate"><b>Kamera:</b> Ziehen schwenkt, Rechtsziehen oder Q/E dreht, Mausrad zoomt.<br>
-<b>Bauen:</b> unten wählen, dann aufs Feld klicken (Zentral 98 × 72 · Front 56 × 40 Felder). Festung auf dem Berg: Gegner kommen durch Pässe und Täler – Mauern in Engpässen sind +60 % stärker, Türme auf Anhöhen schiessen weiter. Steile Klippen sind nicht bebaubar.<br>
+<b>Bauen:</b> unten wählen, dann aufs Feld klicken (Zentral 98 × 72 · Front 56 × 40 Felder). Festung auf dem Berg, Wasser nur im Osten (Schiff-Landung), sonst Bergpässe rundherum. <b>Mauern nur auf den fixen Sockeln</b> an den Engpässen (+60 % HP), Türme frei auf Anhöhen für mehr Reichweite. <b>F</b> = Fähigkeit (1× pro Welle), <b>R</b> = reparieren. Steile Klippen sind nicht bebaubar.<br>
 <b>Wirtschaft:</b> Tab <b>⛏ Wirtschaft</b> (Taste B) – Abbaugebäude nur auf passenden Vorkommen (Felsen, Wald, Feld …). Arbeiter bauen sichtbar ab, Karren/LKW/Drohnen bringen die Ressourcen ins <b>Vorratslager</b> – erst dann zählen sie.</div>
 
 <div id="minimap" class="plate" title="Minimap – klicken zum Springen"><canvas id="minimapCanvas" width="320" height="232"></canvas></div>
@@ -245,16 +246,16 @@
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
     <h2>Zone Defense <span class="d3">3D</span></h2>
-    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D. <b>Zentral</b> spielst du auf der grossen Insel (98 × 72 Felder) mit Platz für grosse Festungen und spätere Wirtschaftsgebäude, <b>Front</b> auf einer kompakteren Karte (56 × 40) mit einer Stadt hinter deiner Festung, die du mit verteidigst. Deine Festung thront auf einem <b>Berg</b>: Täler, Engpässe und Pässe führen zu ihr hinauf – Gegner kommen über hohe Pässe von oben herunter und aus tiefen Tälern von unten herauf. Baue Steinmauern mit Zinnen, Bogenschützen- und Ballisten-Türme auf Terrassen, Hängen und in den Engpässen; komplett zubauen ist erlaubt, dann brechen die Gegner durch deine schwächste Stelle. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, Stadt, neue Türme und Gegner ins nächste Zeitalter. Dazu kommt die <b>Wirtschaft</b>: Steinbrüche, Holzfäller und Farmen auf den Vorkommen der Karte, Arbeiter bauen sichtbar ab und Karren bringen alles ins Vorratslager – von Stein und Holz über Öl und Uran bis zu Nanomaterial und Daten.</p>
+    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D. <b>Zentral</b> spielst du auf der grossen Karte (98 × 72 Felder) mit Platz für grosse Festungen und Wirtschaftsgebäude, <b>Front</b> auf einer kompakteren Karte (56 × 40). Deine Festung thront auf einem <b>Berg</b>, umgeben von Bergketten auf allen Seiten – <b>Wasser gibt es nur im Osten</b>: Dort landen Schiffe an der Ostküste, aus allen anderen Himmelsrichtungen steigen Gegner über hohe Bergpässe herab. Mauern stehen wie in Thronefall nur auf <b>fixen Sockeln</b> an den Engpässen, Türme und Wirtschaftsgebäude baust du frei. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, neue Türme und Gegner ins nächste Zeitalter. Dazu kommt die <b>Wirtschaft</b>: Steinbrüche, Holzfäller und Farmen auf den Vorkommen der Karte, Arbeiter bauen sichtbar ab und Karren bringen alles ins Vorratslager – von Stein und Holz über Öl und Uran bis zu Nanomaterial und Daten.</p>
     <div class="mode-grid">
       <button class="mode" id="modeCenter">
         <div class="nm">◎ Zentral-Verteidigung</div>
-        <div class="ds">Bergfestung in der Inselmitte (98 × 72 Felder), umgeben von Talkessel und Ringbergen. Gegner kommen durch fünf Pässe: Ost- und Südtal von unten, West-, Nord- und Nordostpass von oben. Neue Pässe öffnen sich mit steigenden Wellen.</div>
+        <div class="ds">Bergfestung in der Mitte (98 × 72 Felder), Ringberge rundherum, Meer nur im Osten. Gegner landen per Schiff an der Ostküste und kommen über Nord-, West-, Süd-, Nordost- und Südwestpass aus den Bergen herab. Neue Pässe öffnen sich mit steigenden Wellen.</div>
         <div class="best" id="bestCenter"></div>
       </button>
       <button class="mode" id="modeFront">
         <div class="nm">▸ Front-Verteidigung</div>
-        <div class="ds">Kompakte Karte (56 × 40 Felder): Festung auf einem Bergsporn ganz unten, dahinter im Tal deine Stadt mit Häusern, Kirche, Rathaus, Markt und Stadtmauer – sie wächst mit jedem Zeitalter mit und zahlt dir laufend Credits. Gegner steigen über zwei hohe Nordpässe ins Tal hinab und dann die Serpentinen zu dir hinauf, später auch durch die tiefen West- und Osttäler an den Flanken.</div>
+        <div class="ds">Kompakte Karte (56 × 40 Felder): Festung auf einem Bergsporn ganz unten, im Rücken ein hoher Bergkamm. Gegner steigen über zwei Nordpässe ins Tal hinab und die Serpentinen zu dir hinauf, landen später per Schiff an der Ostküste und kommen über den Westpass an der Flanke.</div>
         <div class="best" id="bestFront"></div>
       </button>
     </div>
@@ -262,8 +263,10 @@
       <b>Kamera:</b> Ziehen = schwenken · Rechtsziehen / <b>Q</b>/<b>E</b> = drehen · Mausrad / Pinch = zoomen.<br>
       <b>Berg &amp; Pässe:</b> Die Festung steht auf einem Berg, die Wege führen durch Täler und Engpässe. Bergauf sind Gegner langsamer, bergab schneller; steile Klippen meiden sie und nehmen die Rampen. <b>Türme auf Anhöhen</b> bekommen Reichweiten- und Schadensbonus, <b>Mauern in Engpässen</b> (auf den Sandwegen) sind 60 % stärker. Zu steile Felsen und Schneegipfel sind nicht bebaubar – Terrassen, Talkessel und Passränder schon. Die Minimap zeigt Höhen, Pässe und Angriffsrichtungen.<br>
       <b>Spielen:</b> <b>1–6</b> Türme, <b>W</b> Mauer, <b>R</b> Reparieren, <b>X</b> Verkaufen, <b>Space</b> Pause. Credits gibt es für Kills, Wellen-Boni und HQ-Income.<br>
-      <b>Wirtschaft (Stufe 1):</b> Bau-Leiste unten hat zwei Tabs – <b>⚔ Verteidigung</b> und <b>⛏ Wirtschaft</b> (Taste <b>B</b> wechselt, <b>7–0</b> Abbaugebäude, <b>L</b> Vorratslager). Auf der Karte liegen Vorkommen: Felsen (Stein), Wald (Holz), fruchtbare Felder (Nahrung) und mehr – sie verwandeln sich mit dem Zeitalter (Eisen, Öl, Uran, Naniten …). Ein Abbaugebäude kannst du nur auf dem passenden Vorkommen platzieren; die Vorschau zeigt den Ertrag. Arbeiter hacken, sägen und ernten sichtbar, der Ressourcen-Stapel am Gebäude wächst, und Karren (später LKW, Hover-Transporter und Drohnen) fahren die Ladung zum <b>Vorratslager</b> – erst bei Ankunft zählen die Ressourcen. Mauern und Türme kosten teilweise Stein/Metall, das HQ-Upgrade einen Ressourcen-Mix; fehlt etwas, kannst du es teurer mit Credits ausgleichen. Nahrung über 10 Vorrat erhöht das Einkommen von Festung und Stadt. Abbaugebäude sind zerstörbar – schütze deine Wirtschaft!
-      Gegner werden zeitaltergerecht angeliefert: In den tiefen Tälern legen Landungsboote und Galeonen an der Küste an, über die hohen Pässe marschieren Kolonnen mit Banner und Karren ein; später kommen Transportflugzeuge mit Fallschirmjägern, Dropships und Nano-Trägerschiffe direkt an den Passeingängen. Zeppeline lassen ebenfalls Truppen ab. Die <b>Minimap</b> unten links zeigt die ganze Karte – klicken springt mit der Kamera dorthin.
+      <b>Wirtschaft (Stufe 1):</b> Bau-Leiste unten hat zwei Tabs – <b>⚔ Verteidigung</b> und <b>⛏ Wirtschaft</b> (Taste <b>B</b> wechselt, <b>7–0</b> Abbaugebäude, <b>L</b> Vorratslager). Auf der Karte liegen Vorkommen: Felsen (Stein), Wald (Holz), fruchtbare Felder (Nahrung) und mehr – sie verwandeln sich mit dem Zeitalter (Eisen, Öl, Uran, Naniten …). Ein Abbaugebäude kannst du nur auf dem passenden Vorkommen platzieren; die Vorschau zeigt den Ertrag. Arbeiter hacken, sägen und ernten sichtbar, der Ressourcen-Stapel am Gebäude wächst, und Karren (später LKW, Hover-Transporter und Drohnen) fahren die Ladung zum <b>Vorratslager</b> – erst bei Ankunft zählen die Ressourcen. Mauern und Türme kosten teilweise Stein/Metall, das HQ-Upgrade einen Ressourcen-Mix; fehlt etwas, kannst du es teurer mit Credits ausgleichen. Nahrung über 10 Vorrat erhöht das Einkommen der Festung. Abbaugebäude sind zerstörbar – schütze deine Wirtschaft!
+      Gegner werden zeitaltergerecht angeliefert: An der Ostküste legen Landungsboote und Galeonen an, über die hohen Bergpässe marschieren Kolonnen mit Banner und Karren ein; später kommen Transportflugzeuge mit Fallschirmjägern, Dropships und Nano-Trägerschiffe direkt an den Passeingängen. Zeppeline lassen ebenfalls Truppen ab. Die <b>Minimap</b> unten links zeigt die ganze Karte – klicken springt mit der Kamera dorthin.
+      <b>Mauern (Thronefall-Prinzip):</b> Keine freien Mauern mehr – an jedem Engpass stehen fixe <b>Mauer-Sockel</b> (Fundamente). Nur dort baust, reparierst und behältst du Mauern; sie bekommen im Engpass +60 % HP und wachsen mit dem HQ-Zeitalter mit. Türme und Wirtschaftsgebäude baust du weiterhin frei.<br>
+      <b>Neu für mehr Bock:</b> <b>Pass-Warnung</b> vor jeder Welle (Hauptangriff + Wetter in der Vorschau und auf der Minimap) · <b>👑 Elite-Gegner</b> ab Welle 4 (2,6× HP, 3× Belohnung) · <b>Wetter &amp; Nacht</b>: Regen/Nebel kürzen die Turm-Sicht, Nachtwellen sind härter, geben aber +15 % Bonus · <b>Aktive Fähigkeit</b> (Taste <b>F</b>, 1× pro Welle, Ziel anklicken): Pfeilhagel → Katapult-Salve → Luftschlag → Orbital-Schlag → Nano-Schwarm · <b>Bosse</b> rammen Mauern (1,8× Schaden), betäuben Türme und rufen Verstärkung · <b>Pioniere</b> flicken feindliche Rammböcke und Belagerungsgeräte – deine Mauern musst du im Kampf selbst reparieren (Taste <b>R</b>) · <b>Risiko-Belohnung:</b> Jeder offene Pass ohne Mauer bringt am Wellenende Bonus-Gold · <b>Turm-Kombos:</b> <b>Frost + Tesla</b> – die Tesla-Kette verlangsamt Gegner (Frosteffekt), der nächste Blitz auf verlangsamte Ziele löst ❄⚡ Frostbruch aus (Bonusschaden + Betäubung) · <b>Feuer + Öl</b> – brennende Gegner (Öl-Brand aus Alchemie-/Feuer-Treffern) von der Artillerie getroffen = 🔥 Flächenbrand, der die ganze Gruppe anzündet.<br>
       Alle 5 Level wählt ein Turm einen Spezial-Skill (★ anklicken). <b>CAP</b> heisst: Turm wartet aufs HQ-Zeitalter.
       Im Mittelalter kämpfen Bogenschützen, Ballisten und Katapulte gegen Ritter, Rammböcke und Belagerungstürme. Später werden daraus Kanonen, MG-Nester, Flak, Tesla- und Rail-Türme bis zu Nano-Schwärmen. Beim HQ-Upgrade verwandeln sich alle bestehenden Türme automatisch ins neue Zeitalter – Modell, Name, Geschosse und Effekte inklusive. Neue Türme werden immer im aktuellen HQ-Zeitalter gebaut. Alle 10 Wellen kommt ein Boss des aktuellen Zeitalters.
     </div>
@@ -4990,7 +4993,7 @@ window.addEventListener("error",function(ev){
 });
 /* Kartengroesse pro Modus: Zentral gross (Platz fuer spaetere Wirtschaft),
    Front kompakt – nur etwas groesser als die alte 44x32-Karte, dafuer mit
-   Stadt hinter der Festung. COLS/ROWS/MAP_HX/MAP_HZ werden beim Moduswechsel
+   COLS/ROWS/MAP_HX/MAP_HZ werden beim Moduswechsel
    in setTerrainMode() umgestellt; alles andere rechnet dynamisch damit. */
 var MAP_SIZES={center:{cols:98,rows:72},front:{cols:56,rows:40}};
 var COLS=MAP_SIZES.center.cols,ROWS=MAP_SIZES.center.rows,CELL=2,SAVE_KEY="zone-defense-3d-v1";
@@ -4999,11 +5002,11 @@ var MAP_HX=COLS*CELL/2+1.5,MAP_HZ=ROWS*CELL/2+1.5;
 var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 var ERAS=[null,
- {name:"Mittelalter",short:"Tier 1 · Mittelalter",accent:"#d8a93c",hull:0x8a6a44,hull2:0x5e452a,trim:0x2e5aa8,trimCss:"#ffd76a",proj:0xf2e2b8,roof:0x9c4a34,stone:0xbfb294,wall:"Steinmauer",hqCost:0,hqHp:1600,income:2.4,fog:0xcfe4ea,sky:0x74bde6,sun:0xffe9c4,water:0x1e8ab0,ground:0xffffff},
- {name:"Schwarzpulver",short:"Tier 2 · Renaissance / Schwarzpulver",accent:"#e08a3c",hull:0x6e5a44,hull2:0x4a3c2c,trim:0xc8732e,trimCss:"#ffb35c",proj:0xffb35c,roof:0x4e5a66,stone:0xa89a82,wall:"Bastion",hqCost:900,hqHp:2300,income:3.6,fog:0xe4dec6,sky:0x8abed6,sun:0xfff0d0,water:0x1c84a4,ground:0xf5ecd8},
- {name:"Moderne",short:"Tier 3 · WW2 / Moderne",accent:"#7ec850",hull:0x4d5c3a,hull2:0x37452a,trim:0x9fd66a,trimCss:"#ffe98a",proj:0xffe98a,roof:0x3c4a34,stone:0x9aa08e,wall:"Stahlbeton",hqCost:1750,hqHp:3300,income:5.2,fog:0xc6e0d2,sky:0x6cb4d2,sun:0xfff4dc,water:0x1890b4,ground:0xeef2e2},
- {name:"Near-Future",short:"Tier 4 · Near-Future",accent:"#38c8e8",hull:0x2e3d4a,hull2:0x1e2a34,trim:0x5ce0ff,trimCss:"#6ae8ff",proj:0x6ae8ff,roof:0x24333f,stone:0x7e8a94,wall:"Energiefeld",hqCost:3200,hqHp:4700,income:7.4,fog:0xbcd8e8,sky:0x54a4d8,sun:0xeaf4ff,water:0x128cbc,ground:0xdfeaf2},
- {name:"Nano-Zeitalter",short:"Tier 5 · Nano",accent:"#c07af0",hull:0x4a4266,hull2:0x322a4a,trim:0xc89aff,trimCss:"#d8a6ff",proj:0xd8a6ff,roof:0x3a3358,stone:0x9a94b4,wall:"Nano-Mauer",hqCost:5400,hqHp:6800,income:10.8,fog:0xccc2ea,sky:0x7482d4,sun:0xf2e4ff,water:0x1e7ab4,ground:0xe6def2}
+ {name:"Mittelalter",short:"Tier 1 · Mittelalter",accent:"#d8a93c",hull:0x8a6a44,hull2:0x5e452a,trim:0x2e5aa8,trimCss:"#ffd76a",proj:0xf2e2b8,roof:0x9c4a34,stone:0xbfb294,wall:"Steinmauer",hqCost:0,hqHp:1600,income:3.0,fog:0xcfe4ea,sky:0x74bde6,sun:0xffe9c4,water:0x1e8ab0,ground:0xffffff},
+ {name:"Schwarzpulver",short:"Tier 2 · Renaissance / Schwarzpulver",accent:"#e08a3c",hull:0x6e5a44,hull2:0x4a3c2c,trim:0xc8732e,trimCss:"#ffb35c",proj:0xffb35c,roof:0x4e5a66,stone:0xa89a82,wall:"Bastion",hqCost:900,hqHp:2300,income:4.5,fog:0xe4dec6,sky:0x8abed6,sun:0xfff0d0,water:0x1c84a4,ground:0xf5ecd8},
+ {name:"Moderne",short:"Tier 3 · WW2 / Moderne",accent:"#7ec850",hull:0x4d5c3a,hull2:0x37452a,trim:0x9fd66a,trimCss:"#ffe98a",proj:0xffe98a,roof:0x3c4a34,stone:0x9aa08e,wall:"Stahlbeton",hqCost:1750,hqHp:3300,income:6.5,fog:0xc6e0d2,sky:0x6cb4d2,sun:0xfff4dc,water:0x1890b4,ground:0xeef2e2},
+ {name:"Near-Future",short:"Tier 4 · Near-Future",accent:"#38c8e8",hull:0x2e3d4a,hull2:0x1e2a34,trim:0x5ce0ff,trimCss:"#6ae8ff",proj:0x6ae8ff,roof:0x24333f,stone:0x7e8a94,wall:"Energiefeld",hqCost:3200,hqHp:4700,income:9.0,fog:0xbcd8e8,sky:0x54a4d8,sun:0xeaf4ff,water:0x128cbc,ground:0xdfeaf2},
+ {name:"Nano-Zeitalter",short:"Tier 5 · Nano",accent:"#c07af0",hull:0x4a4266,hull2:0x322a4a,trim:0xc89aff,trimCss:"#d8a6ff",proj:0xd8a6ff,roof:0x3a3358,stone:0x9a94b4,wall:"Nano-Mauer",hqCost:5400,hqHp:6800,income:12.8,fog:0xccc2ea,sky:0x7482d4,sun:0xf2e4ff,water:0x1e7ab4,ground:0xe6def2}
 ];
 var ERA_DMG=[0,1,1.55,2.4,3.7,5.6];
 var WALL_HP=[0,340,580,1080,1900,3100];
@@ -5012,11 +5015,10 @@ var WALL_COSTS=[0,16,24,34,48,66];
 var ERA_COST_MUL=[0,1,1.3,1.65,2.15,2.8];
 /* Wirtschaft Stufe 1 ist unten als eigener Block umgesetzt
    (RES/NODE_TYPES/ECO_DEFS, Vorkommen, Abbau, Transport, Lager).
-   economyIncome(): HQ-Grundincome + Stadt (Front) + Nahrungs-Bonus. */
+   economyIncome(): HQ-Income (inkl. Ausgleich fuer die entfernte Stadt) + Nahrungs-Bonus. */
 var ECONOMY_BUILDINGS={};
 function economyIncome(){
   var sum=ERAS[G?G.hq.era:1].income;
-  if(G&&G.mode==="front")sum+=CITY_INCOME[G.hq.era];
   if(typeof foodBonusActive==="function"&&foodBonusActive())sum*=1.35;
   return sum;
 }
@@ -5515,35 +5517,38 @@ function hash2(a,b){var v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.flo
 var frontLand=false,terrainMode="center";
 var PASSES={
  center:[
-  {name:"Osttal",unlock:1,high:false,width:2.0,mouth:[98,26],path:[
+  {name:"Ostküste",unlock:1,high:false,width:2.0,mouth:[98,26],path:[
     [112,26,-1.8],[104,26,0.2],[98,26,0.9],[90,27,1.0],[80,30,1.35],
     [70,33,2.6],[61,35,5.6],[54,36,9.1],[50.5,36,10.2]]},
-  {name:"Südtal",unlock:1,high:false,width:2.0,mouth:[63,72],path:[
-    [63,86,-1.8],[63,78,0.2],[63,72,0.85],[62,64,1.05],[58,55,1.9],
-    [54,47,4.4],[51,41,8.2],[50,38,10.2]]},
-  {name:"Westpass",unlock:4,high:true,width:1.7,mouth:[0,45],path:[
-    [-14,50,0.4],[-7,47,2.2],[0,45,3.4],[8,44,2.7],[18,42,1.9],
-    [28,40,2.1],[37,38,5.0],[44,37,8.7],[47.5,36.5,10.2]]},
-  {name:"Nordpass",unlock:7,high:true,width:1.7,mouth:[30,0],path:[
-    [24,-14,0.6],[27,-7,4.2],[30,0,7.2],[31,7,5.3],[35,15,2.7],
+  {name:"Nordpass",unlock:3,high:true,width:1.7,mouth:[30,0],path:[
+    [24,-14,8.4],[27,-7,6.0],[30,0,7.2],[31,7,5.3],[35,15,2.7],
     [40,21,4.0],[44,27,7.0],[47,32,9.8],[48.5,34.5,10.2]]},
-  {name:"Nordostpass",unlock:11,high:true,width:1.7,mouth:[79,0],path:[
-    [86,-14,0.6],[82,-7,4.8],[79,0,7.8],[76,8,5.7],[70,16,2.9],
-    [63,22,4.5],[57,28,7.5],[52,33,9.9],[50.5,34.8,10.2]]}
+  {name:"Westpass",unlock:5,high:true,width:1.7,mouth:[0,45],path:[
+    [-14,50,8.0],[-7,47,5.8],[0,45,3.6],[8,44,2.7],[18,42,1.9],
+    [28,40,2.1],[37,38,5.0],[44,37,8.7],[47.5,36.5,10.2]]},
+  {name:"Südpass",unlock:7,high:true,width:1.7,mouth:[63,72],path:[
+    [63,88,8.2],[63,79,6.2],[63,72,4.4],[62,64,2.3],[58,55,1.9],
+    [54,47,4.4],[51,41,8.2],[50,38,10.2]]},
+  {name:"Nordostpass",unlock:9,high:true,width:1.7,mouth:[79,0],path:[
+    [86,-14,8.6],[82,-7,6.2],[79,0,7.8],[76,8,5.7],[70,16,2.9],
+    [63,22,4.5],[57,28,7.5],[52,33,9.9],[50.5,34.8,10.2]]},
+  {name:"Südwestpass",unlock:11,high:true,width:1.7,mouth:[12,72],path:[
+    [-4,90,8.6],[4,80,6.4],[12,72,4.6],[19,65,2.4],[28,59,2.1],
+    [36,52,3.6],[42,45,6.8],[46.5,40,9.6],[48,37.5,10.2]]}
  ],
  front:[
   {name:"Nordwestpass",unlock:1,high:true,width:1.8,mouth:[14,0],path:[
-    [8,-14,0.6],[11,-7,4.0],[14,0,6.8],[15,7,5.0],[18,14,2.4],
+    [8,-14,8.2],[11,-7,5.9],[14,0,6.8],[15,7,5.0],[18,14,2.4],
     [22,20,1.5],[25,25,2.0],[22,29,3.8],[27,33,6.6],[28,36.5,8.6]]},
   {name:"Nordostpass",unlock:3,high:true,width:1.8,mouth:[42,0],path:[
-    [48,-14,0.6],[45,-7,4.0],[42,0,6.8],[41,7,5.0],[38,14,2.4],
+    [48,-14,8.2],[45,-7,5.9],[42,0,6.8],[41,7,5.0],[38,14,2.4],
     [34,20,1.5],[31,25,2.0],[34,29,3.8],[29,33,6.6],[28,36.5,8.6]]},
-  {name:"Westtal",unlock:6,high:false,width:2.0,mouth:[0,24],path:[
-    [-14,24,-1.8],[-6,24,0.2],[0,24,0.9],[8,23,1.1],[14,26,1.6],
-    [16,31,4.0],[20,35,7.0],[24,37.5,8.6]]},
-  {name:"Osttal",unlock:9,high:false,width:2.0,mouth:[56,24],path:[
+  {name:"Ostküste",unlock:6,high:false,width:2.0,mouth:[56,24],path:[
     [70,24,-1.8],[62,24,0.2],[56,24,0.9],[48,23,1.1],[42,26,1.6],
-    [40,31,4.0],[36,35,7.0],[32,37.5,8.6]]}
+    [40,31,4.0],[36,35,7.0],[32,37.5,8.6]]},
+  {name:"Westpass",unlock:9,high:true,width:1.8,mouth:[0,24],path:[
+    [-14,24,7.8],[-6,24,5.4],[0,24,3.4],[8,23,1.4],[14,26,1.6],
+    [16,31,4.0],[20,35,7.0],[24,37.5,8.6]]}
  ]};
 function passList(){return PASSES[terrainMode]||PASSES.center;}
 function unlockedPasses(wave){
@@ -5555,9 +5560,10 @@ function pickPass(boss){
   var list=unlockedPasses();
   if(boss){
     if(terrainMode==="front")return list[0];
-    for(var i=0;i<list.length;i++)if(list[i].name==="Osttal")return list[i];
+    for(var i=0;i<list.length;i++)if(list[i].name==="Ostküste")return list[i];
     return list[0];
   }
+  if(G&&G.mainPass&&list.indexOf(G.mainPass)>=0&&Math.random()<0.55)return G.mainPass;
   var maxUnlock=0;
   list.forEach(function(p){maxUnlock=Math.max(maxUnlock,p.unlock);});
   var total=0,weights=list.map(function(p){
@@ -5623,16 +5629,17 @@ function designH(gx,gy){
   }
   var ox=Math.max(-gx,gx-COLS,0),oy=Math.max(-gy,gy-ROWS,0);
   var dOut=Math.sqrt(ox*ox+oy*oy);
-  if(terrainMode==="front"&&gy>ROWS){
-    /* Hinter der Bergfestung faellt der Hang ins Stadttal ab */
-    var cityH=0.42+sstep(ROWS+29,ROWS+78,gy)*3.4*(0.6+0.4*n3);
-    var sideFall=sstep(31,44,Math.abs(gx-28))*sstep(ROWS+2,ROWS+16,gy);
-    cityH=lerp(cityH,-3.2,sideFall);
-    h=lerp(h,cityH,sstep(0,3.2,gy-ROWS));
-  }else if(dOut>0){
-    var coast=-3.6*(1-Math.exp(-Math.max(dOut-1.2,0)/4.2));
-    coast+=sstep(34,85,dOut)*(6.5+5.5*n1);
-    h=lerp(h,coast,sstep(0.4,7.5,dOut));
+  if(dOut>0){
+    var eastOut=gx-COLS;
+    if(eastOut>0&&gy>-16&&gy<ROWS+16){
+      /* Nur im Osten: Kueste + Meer – die einzige Wasserflaeche der Karte */
+      var coast=-3.9*(1-Math.exp(-Math.max(eastOut-1.0,0)/4.6));
+      h=lerp(h,coast,sstep(0.3,6.5,eastOut));
+    }else{
+      /* Alle anderen Seiten: aufsteigende Bergketten mit Schneegipfeln */
+      var mtnOut=8.6+dOut*0.5+2.8*n1+1.5*n2;
+      h=lerp(h,Math.max(h,mtnOut),sstep(0.3,6.0,dOut));
+    }
   }
   /* Passwege zuletzt einfräsen: Täler, Sättel, Rampen, Serpentinen */
   var pf=passField(gx,gy),blendW=pf.width+3.0;
@@ -5740,11 +5747,6 @@ function rebuildTerrain(){
       tmp.lerp(cPath,(1-sstep(0.95,1.9,pd))*0.92);
       if(pd<0.65)tmp.lerp(cDirt,0.3*(1-pd/0.65));
     }
-    /* Stadtboden im Tal hinter der Festung */
-    if(frontLand&&gy>ROWS&&gy<ROWS+29&&Math.abs(gx-28)<28){
-      tmp.lerp(cDirt,0.26);
-      if(n2>0.62)tmp.lerp(cDry,0.14);
-    }
     /* Steinplatz auf dem Festungs-Plateau */
     var dHq=Math.hypot(gx-hqGx,gy-hqGy);
     if(dHq<4.8){
@@ -5798,10 +5800,8 @@ var waterUniforms={
       "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
       "void main(){"+
       "vec2 cell=floor(vW.xz/2.6);"+
-      "float dx=max(abs(vW.x)-uMapHX,0.0);"+
-      "float dzN=max(-vW.z-uMapHZ,0.0);float dzS=max(vW.z-uMapHZ,0.0);"+
-      "float dz=mix(max(dzN,dzS),dzN,uFront);"+
-      "float shore=sqrt(dx*dx+dz*dz);"+
+      "if(vW.x<uMapHX-0.5)discard;"+
+      "float shore=max(vW.x-uMapHX,0.0);"+
       "float band=floor(shore/5.0);"+
       "vec3 col=mix(uShallow,uDeep,clamp(band/4.5,0.0,1.0));"+
       "float checker=mod(cell.x+cell.y,2.0);"+
@@ -5842,8 +5842,7 @@ function setTerrainMode(mode){
       var gx=o.userData.ground.x,gz=o.userData.ground.z,gh=terrainH(gx,gz);
       o.position.y=gh+o.userData.ground.dy;
       o.visible=gh>-0.45&&
-        !(Math.abs(gx)<MAP_HX+2&&Math.abs(gz)<MAP_HZ+2)&&
-        !(frontLand&&gz>MAP_HZ-2&&Math.abs(gx)<MAP_HX+4);
+        !(Math.abs(gx)<MAP_HX+2&&Math.abs(gz)<MAP_HZ+2);
     }
   });
   ships.forEach(function(sh){
@@ -5853,13 +5852,12 @@ function setTerrainMode(mode){
     }
     sh.g.visible=terrainH(sh.g.position.x,sh.g.position.z)<-0.9;
   });
-  /* Stege an den Taleingängen (Osttal bzw. West-/Osttal) */
-  var pierSpots=mode==="front"?[[-7,27],[63,27]]:[[106,29.5],[106,22.5]];
+  /* Stege an der Ostküste (einzige Wasserfläche) */
+  var pierSpots=mode==="front"?[[63,27],[63,20]]:[[106,29.5],[106,22.5]];
   piers.forEach(function(p,i){
     var spot=pierSpots[i]||pierSpots[0];
     p.position.set(wx(spot[0]),-0.55,wz(spot[1]));
   });
-  if(cityGroup)cityGroup.visible=frontLand;
 }
 function makeTree(x,z,s,pine){
   var g=new THREE.Group(),h=terrainH(x,z);
@@ -5895,7 +5893,7 @@ function makeTree(x,z,s,pine){
     placed++;
   }
   /* Palme am Strand (Referenz-Bild) */
-  [[108,40],[110,25],[-22,82],[53,81]].forEach(function(p){
+  [[108,40],[110,25],[112,-32],[106,72]].forEach(function(p){
     var g=new THREE.Group();g.position.set(p[0],terrainH(p[0],p[1]),p[1]);
     g.userData.ground={x:p[0],z:p[1],dy:0};
     var trunk=cyl(g,0.11,0.17,3.4,0.35,1.7,0,MAT(0x8a6f4c,0.95,0),7);
@@ -5969,7 +5967,7 @@ makeShip(140,104,-0.25,0xdfe8ee,0.85);
 makeShip(-39,134,2.7,0xf0e8d8,0.95);
 makeShip(217,71,-0.65,0xcfdcea,1.4);
 /* Ankerplaetze pro Modus: im Front-Modus vor der noerdlichen Spawn-Kueste */
-[[154,44,88,-56],[186,-18,106,-14],[140,104,80,16],[-39,134,-86,-40],[217,71,-100,4]]
+[[154,44,88,-28],[186,-18,112,8],[140,104,84,42],[-39,134,100,58],[217,71,124,-52]]
 .forEach(function(h,i){
   ships[i].home={center:[h[0],h[1]],front:[h[2],h[3]]};
 });
@@ -6012,15 +6010,8 @@ var clouds=[];
   }
 })();
 
-/* ================================================================
-   STADT · Hinter der Festung (nur Front-Verteidigung)
-   Die Stadt ist Deko + kleines Income: Hauptziel bleibt die Festung.
-   Sie verwandelt sich mit jedem HQ-Zeitalter mit (Fachwerk -> Nano).
-   Layout ist deterministisch (Seed), damit sie bei jedem Era-Wechsel
-   an gleicher Stelle nur ihr Aussehen aendert.
-   ================================================================ */
-var cityGroup=null,citySmoke=[],cityWalkers=[];
-var CITY_INCOME=[0,0.6,0.9,1.25,1.6,2.0];
+/* Stadt entfernt (Wunsch Miggi): keine Stadt, kein Stadt-Income mehr.
+   Das HQ-Income wurde dafuer in ERAS entsprechend erhoeht. */
 function seededRnd(seed){
   var s=seed>>>0;
   return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};
@@ -6041,525 +6032,6 @@ function cityGroundY(x,z){return terrainH(x,z);}
 function cityFlag(parent,x,y,z,color,scale){
   makeFlag(parent,x,y,z,color,scale);
   markFlag(flags[flags.length-1].mesh);
-}
-function cityTree(parent,x,z,s,era,rng){
-  var g=new THREE.Group();
-  g.position.set(x,cityGroundY(x,z)-0.06,z);g.rotation.y=rng()*6.28;
-  cyl(g,0.12*s,0.18*s,1.4*s,0,0.7*s,0,MAT(0x6a4e32,0.95,0),7);
-  if(era===5){
-    sph(g,1.05*s,0,2.25*s,0,MAT(0x7a5aa8,0.6,0.2,{emissive:0x8a4ae0,ei:0.35}),9,7);
-    sph(g,0.16*s,0,3.45*s,0,MAT(0xd8a6ff,0.3,0.1,{emissive:0xc07af0,ei:1.4}),8,6);
-  }else if(era===4){
-    sph(g,1.1*s,0,2.3*s,0,MAT(0x3f7a6a,0.85,0,{flat:true}),8,6);
-    sph(g,0.75*s,0.6*s,1.9*s,0.25*s,MAT(0x4a8a72,0.85,0,{flat:true}),8,6);
-  }else{
-    var cols=[0x5d7f3c,0x6d8f46,0x7d9a4e,0x86a04e];
-    sph(g,1.12*s,0,2.3*s,0,MAT(cols[Math.floor(rng()*4)],0.92,0,{flat:true}),8,6);
-    sph(g,0.78*s,0.62*s,1.92*s,0.28*s,MAT(cols[Math.floor(rng()*4)],0.92,0,{flat:true}),8,6);
-    sph(g,0.66*s,-0.58*s,2.02*s,-0.3*s,MAT(cols[Math.floor(rng()*4)],0.92,0,{flat:true}),8,6);
-  }
-  parent.add(g);return g;
-}
-function cityLamp(parent,x,z,era){
-  var g=new THREE.Group();g.position.set(x,cityGroundY(x,z),z);
-  if(era===1){ /* Fackel */
-    cyl(g,0.05,0.07,2.2,0,1.1,0,MAT(0x5e452a,0.92,0),6);
-    cyl(g,0.16,0.1,0.3,0,2.3,0,MAT(0x33302c,0.6,0.5),7);
-    var fl=sph(g,0.17,0,2.58,0,MAT(0xff9a3c,0.4,0,{emissive:0xff7a1e,ei:1.7}),8,6);
-    fl.scale.y=1.35;fl.castShadow=false;
-  }else if(era===5){ /* Schwebende Nano-Kugel */
-    cyl(g,0.05,0.09,1.5,0,0.75,0,MAT(0x4a4266,0.4,0.5),7);
-    var orb=sph(g,0.24,0,2.35,0,MAT(0xd8a6ff,0.3,0.1,{emissive:0xc07af0,ei:1.6}),10,8);
-    orb.castShadow=false;
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,8,20),
-      MAT(0xc89aff,0.35,0.3,{emissive:0xc07af0,ei:0.9}));
-    ring.position.y=2.35;ring.rotation.x=Math.PI/2.3;g.add(ring);
-  }else{
-    cyl(g,0.05,0.07,2.7,0,1.35,0,MAT(era===2?0x33302c:0x2e3438,0.55,0.6),6);
-    var lamp=sph(g,0.19,0,2.85,0,MAT(0xffe2a8,0.35,0.1,
-      {emissive:era===4?0x5ce0ff:0xffc46a,ei:era===4?1.5:1.1}),9,7);
-    lamp.castShadow=false;
-    if(era<=3)cone(g,0.34,0.3,0,3.12,0,MAT(0x33302c,0.6,0.5),8);
-  }
-  parent.add(g);return g;
-}
-/* Wohnhaus, Fassade zeigt lokal nach +Z */
-function cityHouse(parent,x,z,w,d,floors,era,rng,ry,shop){
-  var g=new THREE.Group();
-  g.position.set(x,cityGroundY(x,z)-0.14,z);g.rotation.y=ry||0;
-  var fh=era>=3?1.55:1.42,bodyH=floors*fh+0.5;
-  var wallCols={1:[0xf2e6cc,0xeed9b8,0xe6d3ae,0xf4ead2,0xe9dcc0],
-    2:[0xa86850,0x9c5a44,0xb07858,0xa89a82,0x96755a],
-    3:[0xd8d2c2,0xcabfa8,0xb8c0b0,0xd0b8a0,0xc4c8c4],
-    4:[0x36444f,0x2e3d4a,0x3d4c58,0x33424e],
-    5:[0xe2dcf2,0xd8d2ec,0xeae4f6,0xd2c8e8]}[era];
-  var wallMat=era===5?MAT(0xe6edf6,0.5,0.25):
-    era===4?MAT(0x3a4a58,0.6,0.4):
-    era===2&&rng()<0.3?stoneMat(2):
-    MAT(wallCols[Math.floor(rng()*wallCols.length)],0.9,0.02);
-  box(g,w,bodyH,d,0,bodyH/2,0,wallMat);
-  box(g,w+0.24,0.34,d+0.24,0,0.17,0,era>=4?eraMats(era).hull2:stoneMat(era));
-  if(era===1){ /* Fachwerk-Balken an der Fassade */
-    var beam=MAT(0x5e452a,0.92,0);
-    [-w/2+0.14,0,w/2-0.14].forEach(function(bx){
-      box(g,0.24,bodyH-0.3,0.09,bx,bodyH/2,d/2+0.03,beam);
-    });
-    for(var f=0;f<=floors;f++)
-      box(g,w,0.24,0.09,0,0.42+f*fh,d/2+0.03,beam);
-  }
-  /* Fenster */
-  var winMat=MAT(0xffd98a,0.4,0.1,{emissive:era===4?0x5ce0ff:(era===5?0xc07af0:0xffb84e),
-    ei:era>=4?1.25:0.85});
-  for(var fl2=0;fl2<floors;fl2++){
-    var wy=0.95+fl2*fh;
-    if(era>=4){
-      var strip=box(g,w*0.72,0.34,0.08,0,wy,d/2+0.03,winMat);strip.castShadow=false;
-    }else{
-      var nw=Math.max(2,Math.round(w/1.9));
-      for(var wi=0;wi<nw;wi++){
-        if(fl2===0&&wi===Math.floor(nw/2))continue; /* Tuer */
-        var wx2=-w/2+(wi+0.5)*(w/nw);
-        var win=box(g,0.52,0.72,0.08,wx2,wy,d/2+0.03,rng()<0.72?winMat:MAT(0x3a3630,0.5,0.3));
-        win.castShadow=false;
-        if(era<=2)box(g,0.66,0.1,0.14,wx2,wy-0.44,d/2+0.05,MAT(0x8a6a44,0.9,0));
-      }
-    }
-  }
-  /* Tuer + Stufe, ggf. Laden-Markise */
-  box(g,0.92,1.5,0.1,0,0.95,d/2+0.04,era<=2?MAT(0x3c2c1c,0.9,0):eraMats(era).hull2);
-  box(g,1.3,0.2,0.62,0,0.1,d/2+0.3,stoneMat(era));
-  if(shop){
-    var awnCols=[0x9c3428,0x2e5aa8,0x5d7f3c,0xd8a93c];
-    var awn=box(g,w*0.8,0.09,1.25,0,2.05,d/2+0.62,
-      MAT(era>=4?ERAS[era].trim:awnCols[Math.floor(rng()*4)],0.85,0,
-        era>=4?{emissive:ERAS[era].trim,ei:0.7}:null));
-    awn.rotation.x=0.42;
-    box(g,0.62,0.62,0.62,-w/2+0.7,0.45,d/2+0.75,woodMat());
-    cyl(g,0.3,0.34,0.72,w/2-0.7,0.5,d/2+0.75,MAT(0x7a5a36,0.9,0),9);
-  }
-  /* Dach */
-  var roofCols={1:[0x9c4a34,0x8a4230,0xa85a38,0x7c4a34],
-    2:[0x4e5a66,0x5a4a42,0x44505c,0x6a4a3a],
-    3:[0x6a4a3a,0x4a4a44,0x7a5a44],
-    4:[0x24333f,0x2e3d4a],5:[0x3a3358,0x4a4266]}[era];
-  var roofMat=era===1&&rng()<0.28?MAT(0xc79a4b,0.95,0):
-    MAT(roofCols[Math.floor(rng()*roofCols.length)],0.88,0.05);
-  if(era===3&&rng()<0.45||era===5&&rng()<0.5){
-    box(g,w+0.3,0.3,d+0.3,0,bodyH+0.15,0,roofMat);
-    box(g,w*0.42,0.62,d*0.42,-w*0.18,bodyH+0.6,0,wallMat);
-    if(era===5){
-      var dome=sph(g,0.62,w*0.26,bodyH+0.42,0,
-        MAT(0xc89aff,0.35,0.2,{emissive:0xc07af0,ei:0.7}),11,8);
-      dome.scale.y=0.72;
-    }
-  }else{
-    var roofH=era<=2?1.7+rng()*0.8:(era===3?1.15:0.85);
-    pitchedRoof(g,w+0.55,d+0.55,roofH,0,bodyH,0,roofMat);
-    if(era>=4){
-      var edge=box(g,w+0.6,0.09,0.09,0,bodyH+roofH+0.03,0,
-        MAT(ERAS[era].trim,0.35,0.2,{emissive:ERAS[era].trim,ei:1.1}));
-      edge.castShadow=false;
-    }
-  }
-  /* Schornstein (mit Rauch) / Antenne / Orb */
-  if(era<=3){
-    var chx=w*0.3,chz=-d*0.16,chy=bodyH+(era<=2?1.55:0.95);
-    box(g,0.5,1.25,0.5,chx,chy,chz,era===1?MAT(0xa86850,0.92,0):stoneMat(era));
-    if(rng()<0.55){
-      var wp=new THREE.Vector3(chx,chy+0.72,chz);
-      g.updateMatrixWorld(true);
-      citySmoke.push(wp.applyMatrix4(g.matrixWorld));
-    }
-    if(era===3){
-      cyl(g,0.025,0.035,1.7,-w*0.32,bodyH+1.15,0,MAT(0x2c2c30,0.55,0.6),5);
-      box(g,0.85,0.05,0.05,-w*0.32,bodyH+1.75,0,MAT(0x2c2c30,0.55,0.6));
-    }
-  }else if(era===4){
-    cyl(g,0.03,0.05,1.9,-w*0.3,bodyH+1.2,0,MAT(0x8a929c,0.34,0.85),5);
-    sph(g,0.11,-w*0.3,bodyH+2.18,0,MAT(0xff5a4e,0.4,0,{emissive:0xff2a1e,ei:1.3}),8,6);
-  }else{
-    sph(g,0.2,w*0.3,bodyH+1.05,0,MAT(0xd8a6ff,0.3,0.1,{emissive:0xc07af0,ei:1.4}),9,7);
-  }
-  parent.add(g);return g;
-}
-function cityChurch(parent,x,z,era,rng){
-  var g=new THREE.Group();
-  g.position.set(x,cityGroundY(x,z)-0.14,z);
-  var m=eraMats(era);
-  var wallMat=era===5?MAT(0xe6edf6,0.5,0.25):
-    era===4?MAT(0x3a4a58,0.6,0.4):stoneMat(era);
-  var roofMat=era===1?MAT(0x8a4230,0.9,0):m.roof;
-  /* Schiff */
-  box(g,6.4,4.6,11,0,2.3,0.8,wallMat);
-  pitchedRoof(g,11.6,7.1,2.5,0,4.6,0.8,roofMat,Math.PI/2);
-  var winMat=MAT(0x9ad8f2,0.35,0.1,{emissive:era>=4?ERAS[era].trim:0x6ab8d8,ei:0.95});
-  [-3.4,-0.6,2.2].forEach(function(wz2){
-    [-3.24,3.24].forEach(function(wx2){
-      var win=box(g,0.09,2.5,0.95,wx2,2.6,0.8+wz2,winMat);win.castShadow=false;
-      cone(g,0.5,0.85,wx2,4.25,0.8+wz2,winMat,4).rotation.y=Math.PI/4;
-    });
-  });
-  /* Turm mit Spitze + Kreuz */
-  var th=era>=4?10.6:9.4;
-  box(g,3.1,th,3.1,0,th/2,-5.6,wallMat);
-  box(g,3.6,0.4,3.6,0,th+0.2,-5.6,m.hull2);
-  cone(g,2.45,3.9,0,th+2.35,-5.6,era===1?MAT(0x4e5a66,0.85,0.1):roofMat,4).rotation.y=Math.PI/4;
-  var crossMat=MAT(0xd8a93c,0.35,0.8,era>=4?{emissive:ERAS[era].trim,ei:0.9}:null);
-  box(g,0.13,1.25,0.13,0,th+4.85,-5.6,crossMat);
-  box(g,0.72,0.13,0.13,0,th+5.02,-5.6,crossMat);
-  /* Uhr + Portal */
-  var clock=cyl(g,0.82,0.82,0.14,0,th-1.7,-4.0,MAT(0xf4ead2,0.6,0.1),18);
-  clock.rotation.x=Math.PI/2;
-  box(g,0.09,0.62,0.06,0,th-1.52,-3.9,MAT(0x2c2c30,0.6,0.3));
-  var hand=box(g,0.09,0.5,0.06,0.16,th-1.82,-3.9,MAT(0x2c2c30,0.6,0.3));
-  hand.rotation.z=-1.1;
-  box(g,1.5,2.6,0.14,0,1.3,-7.22,era<=2?MAT(0x3c2c1c,0.9,0):m.hull2);
-  var arch=cyl(g,0.75,0.75,0.16,0,2.6,-7.22,era<=2?MAT(0x3c2c1c,0.9,0):m.hull2,12);
-  arch.rotation.x=Math.PI/2;
-  box(g,2.2,0.24,0.9,0,0.12,-7.6,stoneMat(era));
-  if(era===5){
-    var orb=sph(g,0.34,0,th+3.4,-5.6,MAT(0xd8a6ff,0.3,0.1,{emissive:0xc07af0,ei:1.6}),11,8);
-    orb.castShadow=false;
-  }
-  parent.add(g);return g;
-}
-function cityRathaus(parent,x,z,era,rng){
-  var g=new THREE.Group();
-  g.position.set(x,cityGroundY(x,z)-0.14,z);g.rotation.y=-Math.PI/2; /* Fassade zur Hauptstrasse */
-  var m=eraMats(era);
-  var wallMat=era===5?MAT(0xe6edf6,0.5,0.25):
-    era===4?MAT(0x3a4a58,0.6,0.4):
-    era===1?MAT(0xf4ead2,0.9,0):stoneMat(era);
-  box(g,10.5,5.6,7,0,2.8,0,wallMat);
-  box(g,11,0.5,7.5,0,0.25,0,stoneMat(era));
-  if(era===1){
-    var beam=MAT(0x5e452a,0.92,0);
-    [-5,-2.5,0,2.5,5].forEach(function(bx){box(g,0.28,5.2,0.1,bx,2.8,3.53,beam);});
-    [0.7,2.5,4.3,5.45].forEach(function(by){box(g,10.5,0.28,0.1,0,by,3.53,beam);});
-  }
-  pitchedRoof(g,11.2,7.7,era<=2?2.7:1.7,0,5.6,0,era===1?MAT(0x9c4a34,0.9,0):m.roof);
-  /* Mittelturm mit Uhr + Fahnen */
-  box(g,2.7,8.6,2.7,0,4.3,2.2,wallMat);
-  box(g,3.2,0.4,3.2,0,8.8,2.2,m.hull2);
-  cone(g,2.2,3.1,0,10.5,2.2,era===1?MAT(0x4e5a66,0.85,0.1):m.roof,4).rotation.y=Math.PI/4;
-  var clock=cyl(g,0.78,0.78,0.14,0,7.3,3.62,MAT(0xf4ead2,0.6,0.1),18);
-  clock.rotation.x=Math.PI/2;
-  box(g,0.09,0.58,0.06,0,7.46,3.72,MAT(0x2c2c30,0.6,0.3));
-  var winMat=MAT(0xffd98a,0.4,0.1,{emissive:era>=4?ERAS[era].trim:0xffb84e,ei:era>=4?1.2:0.85});
-  [-4,-2,2,4].forEach(function(wx2){
-    [1.9,3.9].forEach(function(wy){
-      var win=box(g,0.85,1.25,0.09,wx2,wy,3.54,winMat);win.castShadow=false;
-    });
-  });
-  box(g,1.7,2.7,0.14,0,1.35,3.58,era<=2?MAT(0x3c2c1c,0.9,0):m.hull2);
-  box(g,3.4,0.26,1.5,0,0.13,4.25,stoneMat(era));
-  box(g,2.6,0.26,1.0,0,0.39,4.05,stoneMat(era));
-  var flagCol=era<=2?0x2e5aa8:(era===3?0xd8a93c:ERAS[era].trim);
-  cityFlag(g,0,11.9,2.2,flagCol,1.05);
-  cityFlag(g,-4.6,6.1,3.2,0xd8a93c,0.72);
-  cityFlag(g,4.6,6.1,3.2,flagCol,0.72);
-  parent.add(g);return g;
-}
-function cityStall(parent,x,z,era,rng,ry){
-  var g=new THREE.Group();
-  g.position.set(x,cityGroundY(x,z)-0.05,z);g.rotation.y=ry||0;
-  box(g,2.5,0.95,1.35,0,0.55,0,woodMat());
-  var goods=[0xd8a93c,0x9c3428,0x5d7f3c,0xe08a3c,0xf2e2b8];
-  for(var i=0;i<4;i++)
-    sph(g,0.24,-0.85+i*0.56,1.18,rnd(-0.28,0.28),
-      MAT(goods[Math.floor(rng()*goods.length)],0.85,0),8,6);
-  if(era<=2){
-    [-1.15,1.15].forEach(function(px){cyl(g,0.05,0.06,2.3,px,1.15,0.55,MAT(0x5e452a,0.92,0),6);});
-    var canopyCols=[0x9c3428,0x2e5aa8,0xd8a93c,0x5d7f3c];
-    pitchedRoof(g,3.0,2.1,0.75,0,2.25,0,
-      MAT(canopyCols[Math.floor(rng()*4)],0.88,0));
-  }else if(era===3){
-    cyl(g,0.04,0.05,2.4,0,1.2,0,MAT(0x8a929c,0.4,0.7),6);
-    cone(g,1.85,0.72,0,2.65,0,MAT(rng()<0.5?0xd8d2c2:0x9c3428,0.88,0),10);
-  }else{
-    var holo=box(g,3.0,0.09,2.1,0,2.5,0,
-      MAT(ERAS[era].trim,0.35,0.2,{emissive:ERAS[era].trim,ei:0.95}));
-    holo.castShadow=false;
-    [-1.3,1.3].forEach(function(px){
-      cyl(g,0.045,0.06,2.5,px,1.25,0.8,eraMats(era).hull2,6);
-    });
-  }
-  box(g,0.6,0.6,0.6,1.65,0.3,0.4,woodMat());
-  cyl(g,0.29,0.33,0.7,-1.65,0.35,0.4,MAT(0x7a5a36,0.9,0),9);
-  parent.add(g);return g;
-}
-function buildCity(era){
-  if(cityGroup){removeGroup(cityGroup);cityGroup=null;}
-  citySmoke=[];cityWalkers=[];
-  var rng=seededRnd(20261225);
-  var g=new THREE.Group();cityGroup=g;
-  var m=eraMats(era),HZ=MAP_HZ,HX=MAP_HX;
-  var zWall=HZ+2.2,zStreet1=HZ+13,zStreet2=HZ+29,zStreet3=HZ+45,zBack=HZ+54;
-  var xSide=HX-4;
-  /* --- Strassen --- */
-  var roadMat=era===1?MAT(0xbfae8e,0.96,0):
-    era===2?MAT(0xa39a86,0.96,0):
-    era===3?MAT(0x3c3f42,0.94,0.02):
-    era===4?MAT(0x232c34,0.7,0.3):MAT(0x35304a,0.65,0.3);
-  function road(x,z,w,d){
-    var seg=box(g,w,0.14,d,x,cityGroundY(x,z)+0.03,z,roadMat);
-    seg.castShadow=false;return seg;
-  }
-  for(var rz=zWall-3;rz<zBack+16;rz+=6)road(0,rz+3,5.4,6.1);
-  [zStreet1,zStreet2,zStreet3].forEach(function(sz){
-    for(var rx=-xSide;rx<xSide;rx+=8)road(rx+4,sz,8.1,4.3);
-  });
-  [-27,27].forEach(function(sx){
-    for(var rz2=HZ+6;rz2<zBack;rz2+=6)road(sx,rz2+3,3.7,6.1);
-  });
-  if(era>=3){ /* Mittelstreifen / Leuchtlinien an der Hauptstrasse */
-    var lineMat=era===3?MAT(0xe8e4da,0.8,0):
-      MAT(ERAS[era].trim,0.35,0.2,{emissive:ERAS[era].trim,ei:1.1});
-    for(var lz=zWall;lz<zBack+12;lz+=4.2){
-      var dash=box(g,era===3?0.22:0.14,0.05,era===3?1.7:3.4,0,
-        cityGroundY(0,lz)+0.13,lz,lineMat);
-      dash.castShadow=false;
-    }
-  }
-  /* --- Marktplatz mit Brunnen --- */
-  var plazaX=14.5,plazaZ=HZ+37;
-  var plaza=box(g,21,0.16,13.5,plazaX,cityGroundY(plazaX,plazaZ)+0.04,plazaZ,
-    era<=2?MAT(0xcabf9e,0.96,0):roadMat);
-  plaza.castShadow=false;
-  var fountain=new THREE.Group();
-  fountain.position.set(plazaX,cityGroundY(plazaX,plazaZ)+0.1,plazaZ);
-  cyl(fountain,2.35,2.55,0.85,0,0.42,0,stoneMat(era),14);
-  var fwater=cyl(fountain,2.05,2.05,0.16,0,0.82,0,
-    MAT(era===5?0x9a6ae0:0x3f9db8,0.25,0.2,{emissive:era===5?0xc07af0:0x2e7d96,ei:0.55}),14);
-  fwater.castShadow=false;
-  cyl(fountain,0.28,0.42,1.7,0,1.25,0,stoneMat(era),10);
-  cyl(fountain,0.95,0.6,0.4,0,2.15,0,stoneMat(era),12);
-  sph(fountain,0.3,0,2.62,0,era>=4?
-    MAT(ERAS[era].trim,0.3,0.2,{emissive:ERAS[era].trim,ei:1.4}):
-    MAT(0xd8a93c,0.35,0.8),10,8);
-  g.add(fountain);
-  if(era===5){ /* Hex-Schild ueber dem Markt */
-    var dome=new THREE.Mesh(new THREE.SphereGeometry(10.5,20,10,0,Math.PI*2,0,Math.PI/2),
-      new THREE.MeshBasicMaterial({color:0xb07af0,transparent:true,opacity:0.09,
-        side:THREE.DoubleSide,depthWrite:false}));
-    dome.material.userData={unique:true};
-    dome.position.set(plazaX,cityGroundY(plazaX,plazaZ)+0.2,plazaZ);
-    dome.renderOrder=14;g.add(dome);
-  }
-  [[-7.5,-4.6],[-2.6,-5.2],[2.6,-5.2],[7.5,-4.6],[-7.5,4.6],[7.5,4.6],[0,5.4]]
-    .forEach(function(off,i){
-      cityStall(g,plazaX+off[0],plazaZ+off[1],era,rng,off[1]<0?0:Math.PI);
-    });
-  /* --- Kirche + Rathaus --- */
-  cityChurch(g,-16.5,HZ+37,era,rng);
-  cityRathaus(g,17.5,HZ+20.5,era,rng);
-  /* --- Haeuserbloecke --- */
-  var segments=[[-50,-31.5],[-23.5,-6.5],[6.5,23.5],[31.5,50]];
-  var rows=[
-    {z:HZ+8,ry:0,shop:false},
-    {z:HZ+18.5,ry:Math.PI,shop:true},
-    {z:HZ+24.2,ry:0,shop:false},
-    {z:HZ+50.3,ry:Math.PI,shop:false}
-  ];
-  rows.forEach(function(row,ri){
-    segments.forEach(function(seg,si){
-      if(ri===1&&si===2)return; /* Rathaus */
-      var x=seg[0];
-      while(x<seg[1]-4.6){
-        var w=5.6+rng()*2.6;
-        if(x+w>seg[1])w=seg[1]-x;
-        if(rng()>0.16){
-          var floors=era>=3?(rng()<0.4?3:2):(rng()<0.55?2:1);
-          if(ri===3)floors=era>=4?3:2;
-          cityHouse(g,x+w/2,row.z,w,5.2,floors,era,rng,row.ry,
-            row.shop&&rng()<0.55);
-        }else{ /* Garten-Luecke */
-          var yard=box(g,w-0.6,0.12,4.6,x+w/2,cityGroundY(x+w/2,row.z)+0.05,row.z,
-            MAT(0x5d8440,0.96,0));
-          yard.castShadow=false;
-          cityTree(g,x+w/2,row.z,0.95,era,rng);
-        }
-        x+=w+0.85;
-      }
-    });
-  });
-  /* Haeuser neben Kirche/Markt (mittlere Zeile, nur aussen) */
-  [[-50,-31.5],[-23.5,-21.5],[31.5,50]].forEach(function(seg){
-    var x=seg[0];
-    while(x<seg[1]-4.6){
-      var w=5.8+rng()*2.4;
-      if(x+w>seg[1])w=seg[1]-x;
-      cityHouse(g,x+w/2,HZ+37,w,5.6,era>=3?3:2,era,rng,0,rng()<0.4);
-      x+=w+0.85;
-    }
-  });
-  /* --- Stadtmauer: vorne (Anschluss an die Festung), Seiten, hinten --- */
-  var wallMat=era>=4?m.hull:m.stone;
-  function cityWall(x,z,len,ry){
-    var wg=new THREE.Group();
-    var baseY=cityGroundY(x,z)-0.35;
-    wg.position.set(x,baseY,z);wg.rotation.y=ry||0;
-    var segLen=6;
-    for(var off=-len/2+segLen/2;off<len/2;off+=segLen){
-      var thisLen=Math.min(segLen,len/2-off+segLen/2)+0.18;
-      var wx2=x+off*Math.cos(ry||0),wz2=z-off*Math.sin(ry||0);
-      var dy=cityGroundY(wx2,wz2)-0.35-baseY;
-      var sg=new THREE.Group();sg.position.set(off,dy,0);wg.add(sg);
-      if(era===4){ /* Energiefeld-Barriere */
-        var panelMat=new THREE.MeshBasicMaterial({color:0x5ce0ff,transparent:true,
-          opacity:0.22,side:THREE.DoubleSide,depthWrite:false});
-        panelMat.userData={unique:true};
-        var panel=box(sg,thisLen,2.5,0.14,0,1.75,0,panelMat);
-        panel.castShadow=false;panel.renderOrder=12;
-        box(sg,thisLen,0.5,0.8,0,0.25,0,m.hull2);
-        cyl(sg,0.14,0.22,3.3,-thisLen/2+0.4,1.65,0,m.hull,7);
-        sph(sg,0.24,-thisLen/2+0.4,3.45,0,m.trim,9,7);
-      }else{
-        box(sg,thisLen,2.7,1.15,0,1.35,0,wallMat);
-        box(sg,thisLen,0.34,1.5,0,2.87,0,era===1?m.wood:m.hull2);
-        if(era<=2)crenellate(sg,thisLen,1.35,3.28,wallMat,1.35);
-        if(era===5){
-          var glow=box(sg,thisLen,0.12,0.12,0,3.12,0.72,
-            MAT(0xc89aff,0.35,0.2,{emissive:0xc07af0,ei:1.2}));
-          glow.castShadow=false;
-        }
-      }
-    }
-    g.add(wg);return wg;
-  }
-  var frontLen=xSide-4.6;
-  cityWall(-(4.6+frontLen/2),zWall,frontLen,0);
-  cityWall(4.6+frontLen/2,zWall,frontLen,0);
-  cityWall(-xSide,(zWall+zBack)/2,zBack-zWall,Math.PI/2);
-  cityWall(xSide,(zWall+zBack)/2,zBack-zWall,Math.PI/2);
-  cityWall(-(4.6+frontLen/2),zBack,frontLen,0);
-  cityWall(4.6+frontLen/2,zBack,frontLen,0);
-  function wallTower(x,z,tall){
-    var tg=new THREE.Group();
-    tg.position.set(x,cityGroundY(x,z)-0.3,z);
-    var th=tall?5.6:4.6;
-    cyl(tg,1.25,1.45,th,0,th/2,0,wallMat,era===2?8:11);
-    cyl(tg,1.55,1.35,0.4,0,th+0.2,0,m.hull2,11);
-    if(era<=2)cone(tg,1.75,1.9,0,th+1.3,0,era===1?MAT(0x9c4a34,0.9,0):m.roof,11);
-    else if(era===3){
-      cyl(tg,0.95,1.15,0.8,0,th+0.75,0,m.hull,9);
-      barrel(tg,1.2,0.05,0.55,th+0.95,0,m.dark,0.45);
-    }else{
-      cyl(tg,0.3,0.85,1.0,0,th+0.9,0,m.hull,8);
-      sph(tg,0.34,0,th+1.62,0,m.trim,10,8);
-    }
-    var slit=box(tg,0.2,0.62,0.09,0,th*0.68,-1.32,
-      MAT(0xffd98a,0.4,0.1,{emissive:era>=4?ERAS[era].trim:0xffb84e,ei:0.9}));
-    slit.castShadow=false;
-    g.add(tg);return tg;
-  }
-  [-xSide,-38,-20,20,38,xSide].forEach(function(tx){wallTower(tx,zWall,Math.abs(tx)===xSide);});
-  [-xSide,xSide].forEach(function(tx){
-    wallTower(tx,zBack,true);
-    wallTower(tx,HZ+28,false);
-  });
-  /* Stadttor hinter der Festung */
-  [-5.4,5.4].forEach(function(gx){wallTower(gx,zWall,true);});
-  var gateBeam=box(g,12.4,1.15,1.5,0,cityGroundY(0,zWall)+5.15,zWall,
-    era<=2?m.stone:m.hull2);
-  if(era<=2)crenellate(g,12.4,1.5,cityGroundY(0,zWall)+5.95,m.stone,1.1);
-  var gateBanner=box(g,1.5,2.1,0.1,0,cityGroundY(0,zWall)+3.9,zWall-0.82,
-    era<=2?MAT(0x2e5aa8,0.85,0):m.trim);
-  gateBanner.castShadow=false;
-  cityFlag(g,-5.4,cityGroundY(-5.4,zWall)+7.6,zWall,era<=2?0xd8a93c:ERAS[era].trim,0.8);
-  cityFlag(g,5.4,cityGroundY(5.4,zWall)+7.6,zWall,era<=2?0x2e5aa8:ERAS[era].trim,0.8);
-  /* --- Laternen, Baeume --- */
-  for(var lz2=HZ+7;lz2<zBack;lz2+=11){
-    cityLamp(g,-3.5,lz2,era);cityLamp(g,3.5,lz2+5.5,era);
-  }
-  [[plazaX-9.6,plazaZ-5.8],[plazaX+9.6,plazaZ-5.8],[plazaX-9.6,plazaZ+5.8],
-   [plazaX+9.6,plazaZ+5.8],[-16.5,HZ+29.5],[-22,HZ+44],[-11,HZ+44]]
-    .forEach(function(p){cityLamp(g,p[0],p[1],era);});
-  [[-4.6,HZ+16],[4.6,HZ+22],[-4.6,HZ+33],[4.6,HZ+40],[-25,HZ+11],[25,HZ+11],
-   [-25,HZ+47],[25,HZ+47],[plazaX-8.6,plazaZ],[plazaX+8.6,plazaZ],
-   [-16.5,HZ+45.5],[-29,HZ+37],[29,HZ+20.5],[-44,HZ+44],[44,HZ+44],
-   [-44,HZ+11],[44,HZ+11]].forEach(function(p){
-    cityTree(g,p[0],p[1],0.95+rng()*0.45,era,rng);
-  });
-  /* --- Felder / Solarpark + Bauernhoefe im Sueden --- */
-  var fieldCols=era<=2?[0xd8b95e,0x7d9a4e,0x9a7c54,0xc9a84e]:
-    era===3?[0x8aa85e,0xb8a86a,0x7d9a4e,0x9a8a5e]:[0x4a6a52,0x3f5c48,0x55755a,0x46644e];
-  [[-38,HZ+64,26,13],[-9,HZ+64,26,13],[20,HZ+64,26,13],[44,HZ+64,15,13],
-   [-30,HZ+79,34,13],[8,HZ+79,34,13],[40,HZ+79,22,13]].forEach(function(f,fi){
-    var field=box(g,f[2],0.16,f[3],f[0],cityGroundY(f[0],f[1])+0.02,f[1],
-      MAT(fieldCols[fi%fieldCols.length],0.97,0));
-    field.castShadow=false;
-    if(era<=2&&fi%2===0){
-      for(var hb=0;hb<4;hb++){
-        var bale=cyl(g,0.62,0.62,0.95,f[0]-f[2]/2+3+rng()*(f[2]-6),
-          cityGroundY(f[0],f[1])+0.62,f[1]-f[3]/2+2.5+rng()*(f[3]-5),
-          MAT(0xd8b95e,0.95,0),10);
-        bale.rotation.z=Math.PI/2;bale.rotation.y=rng()*3;
-      }
-    }
-    if(era>=4){
-      for(var sp2=0;sp2<6;sp2++){
-        var panel=box(g,3.4,0.12,2.1,f[0]-f[2]/2+3.4+sp2*(f[2]-6)/5,
-          cityGroundY(f[0],f[1])+0.85,f[1],
-          MAT(era===5?0x4a3a7a:0x1e3a5c,0.3,0.6,
-            {emissive:era===5?0x8a4ae0:0x2e6aa8,ei:0.35}));
-        panel.rotation.x=-0.42;
-      }
-    }
-  });
-  cityHouse(g,-40,HZ+58.5,7,5.4,era>=4?2:1,era,rng,Math.PI,false);
-  cityHouse(g,41,HZ+58.5,7.6,5.4,era>=4?2:1,era,rng,Math.PI,false);
-  /* Baumlinie + Huegel am Horizont */
-  for(var tx2=-58;tx2<=58;tx2+=6.5){
-    if(Math.abs(tx2)<6)continue;
-    cityTree(g,tx2+rng()*3-1.5,HZ+90+rng()*9,1.5+rng()*0.9,era,rng);
-  }
-  [[-46,HZ+108,30],[38,HZ+114,36],[0,HZ+126,44]].forEach(function(hill){
-    var hm=sph(g,hill[2],hill[0],cityGroundY(hill[0],hill[1])-hill[2]*0.82,hill[1],
-      MAT(era>=4?0x4a6a5e:0x5d7f4c,0.97,0,{flat:true}),10,7);
-    hm.castShadow=false;
-  });
-  /* --- Bewohner auf der Hauptstrasse --- */
-  var walkerCols=[0x9c3428,0x2e5aa8,0x5d7f3c,0xd8a93c,0x7a5a8a,0xe8e4da,0x4a6a8a,0xb86a3a];
-  for(var wi2=0;wi2<9;wi2++){
-    var wg2=new THREE.Group();
-    if(era===5){
-      sph(wg2,0.3,0,1.25,0,MAT(0xe2dcf2,0.35,0.4),10,8);
-      sph(wg2,0.13,0,1.25,0.26,MAT(0xc07af0,0.3,0.1,{emissive:0xc07af0,ei:1.5}),8,6);
-      var wring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.04,8,18),
-        MAT(0xc89aff,0.35,0.3,{emissive:0xc07af0,ei:0.9}));
-      wring.rotation.x=Math.PI/2;wring.position.y=0.95;wg2.add(wring);
-    }else{
-      cone(wg2,0.34,1.05,0,0.62,0,
-        MAT(era===4?0x36444f:walkerCols[wi2%walkerCols.length],0.9,0),9);
-      box(wg2,0.36,0.36,0.36,0,1.38,0,MAT(0xd9a878,0.75,0));
-      if(era<=2)cone(wg2,0.3,0.34,0,1.62,0,MAT(0x8a6a44,0.92,0),9);
-      else if(era===4){
-        var visor=box(wg2,0.3,0.1,0.08,0,1.4,0.18,
-          MAT(0x5ce0ff,0.3,0.2,{emissive:0x5ce0ff,ei:1.3}));
-        visor.castShadow=false;
-      }
-    }
-    g.add(wg2);
-    cityWalkers.push({g:wg2,t:rng(),speed:0.014+rng()*0.01,
-      lane:(wi2%2?1.45:-1.45),dir:wi2%2?1:-1,phase:rng()*6.28});
-  }
-  g.visible=frontLand;
-  scene.add(g);
-  return g;
-}
-function updateCityWalkers(dt,elapsed){
-  if(!cityGroup||!cityGroup.visible)return;
-  var z0=MAP_HZ+5,z1=MAP_HZ+52;
-  cityWalkers.forEach(function(w){
-    w.t+=w.speed*w.dir*dt*1.7;
-    if(w.t>1){w.t=1;w.dir=-1;}
-    if(w.t<0){w.t=0;w.dir=1;}
-    var z=z0+(z1-z0)*w.t;
-    var bob=REDUCED?0:Math.abs(Math.sin(elapsed*7+w.phase))*0.07;
-    w.g.position.set(w.lane*(w.dir>0?1:-1),cityGroundY(0,z)+0.1+bob,z);
-    w.g.rotation.y=w.dir>0?0:Math.PI;
-  });
 }
 
 
@@ -9586,6 +9058,7 @@ function newGame(mode,keepMenu){
     res:Object.assign({},START_RES),shopTab:"def",ecoUiT:0,lastShopRender:0,
     occ:{},flow:null,build:null,sel:null,hover:null,
     paused:!!keepMenu,speed:1,over:false,kills:0,earned:0,shake:0,eraFlash:0,
+    weather:"clear",rangeMul:1,mainPass:null,ability:1,abilityTarget:false,sockets:[],socketGrid:{},
     previewCache:{},
     hq:{id:nextId++,kind:"hq",cx:hqCell.cx,cy:hqCell.cy,x:hqCell.cx+1,y:hqCell.cy+1,era:1,
         hp:ERAS[1].hqHp,maxHp:ERAS[1].hqHp,invested:0,flash:0}
@@ -9593,12 +9066,11 @@ function newGame(mode,keepMenu){
   for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)G.occ[key(hqCell.cx+dx,hqCell.cy+dy)]=G.hq;
   rebuildHQMesh();
   generateNodes(mode);
+  G.sockets=genWallSockets();buildSocketFoundations();
   var storeCell=startStorageCell(mode);
   createStorage(storeCell.cx,storeCell.cy,0);
-  if(mode==="front")buildCity(G.hq.era);
-  else if(cityGroup){removeGroup(cityGroup);cityGroup=null;citySmoke=[];cityWalkers=[];}
   if(!keepMenu){save.games++;persist();}
-  computeFlow();applyEraTheme();updateResBar(true);updateHUD();renderShop();
+  computeFlow();applyEraTheme();applyWeather();updateResBar(true);updateHUD();renderShop();
   renderInspector();updateWaveUI();updateSelectionVisuals();refreshNodeHighlights();
 }
 
@@ -9727,6 +9199,72 @@ function wavePreviewText(w){
   var parts=Object.keys(counts).map(function(t){return "<b>"+counts[t]+"×</b> "+ENEMIES[t].name;});
   return "Welle "+w+": "+parts.join(" · ");
 }
+function weatherFor(w){if(w%5===4)return"night";if(w%5===2)return"rain";if(w%6===3)return"fog";return"clear";}
+function weatherLabelFor(w){
+  var k=weatherFor(w);
+  return k==="night"?"🌙 Nacht (Sicht −8 %, Gegner +12 % HP, +15 % Bonus)":
+    k==="rain"?"🌧 Regen (Turm-Sicht −15 %)":
+    k==="fog"?"🌫 Nebel (Turm-Sicht −20 %)":"☀ Klar";
+}
+function applyWeather(){
+  if(!G)return;
+  var w=G.weather||"clear",era=ERAS[G.hq.era];
+  if(w==="night"){hemi.intensity=0.34;sun.intensity=1.25;scene.background.set(0x141f36);scene.fog.near=170;scene.fog.far=560;G.rangeMul=0.92;}
+  else if(w==="rain"){hemi.intensity=0.6;sun.intensity=1.85;scene.background.set(era.sky).multiplyScalar(0.72);scene.fog.near=150;scene.fog.far=540;G.rangeMul=0.85;}
+  else if(w==="fog"){hemi.intensity=0.68;sun.intensity=1.95;scene.background.set(era.fog);scene.fog.near=80;scene.fog.far=360;G.rangeMul=0.8;}
+  else{hemi.intensity=0.86;sun.intensity=2.55;scene.background.set(era.sky);scene.fog.near=250;scene.fog.far=830;G.rangeMul=1;}
+}
+function mainPassFor(w){
+  var l=unlockedPasses(w);
+  return l[(w*7+3)%l.length];
+}
+function openPassBonus(){
+  var open=[],total=0;
+  unlockedPasses(Math.max(G.wave,1)).forEach(function(ps){
+    var defended=false;
+    G.walls.forEach(function(w){
+      for(var i=0;i<ps.path.length;i++){
+        var pt=ps.path[i];
+        if(pt[0]>=0&&pt[0]<=COLS&&pt[1]>=0&&pt[1]<=ROWS&&Math.hypot(w.x-pt[0],w.y-pt[1])<4.4)defended=true;
+      }
+    });
+    if(!defended){open.push(ps.name);total+=30+G.wave*2;}
+  });
+  return{total:total,open:open};
+}
+var ABILITY_NAMES=[null,"🏹 Pfeilhagel","💣 Katapult-Salve","🛩 Luftschlag","🛰 Orbital-Schlag","◈ Nano-Schwarm"];
+function updateAbilityBtn(){
+  var b=$("btnAbility");if(!b||!G)return;
+  b.innerHTML=(ABILITY_NAMES[G.hq.era]||"Fähigkeit")+(G.abilityTarget?" · ZIEL WÄHLEN!":(G.ability>0?" · bereit (F)":" · nächste Welle"));
+  b.classList.toggle("on",!!G.abilityTarget);
+  b.disabled=G.ability<=0&&!G.abilityTarget;
+}
+function armAbility(){
+  if(!G||menuOpen||G.over)return;
+  audio();
+  if(G.abilityTarget){G.abilityTarget=false;updateAbilityBtn();return;}
+  if(G.ability<=0){toast("Fähigkeit erst nächste Welle wieder bereit – 1× pro Welle (Taste F)");return;}
+  G.abilityTarget=true;G.build=null;renderShop();
+  toast(ABILITY_NAMES[G.hq.era]+": Jetzt auf eine Gegnergruppe klicken!");
+  updateAbilityBtn();
+}
+function strikeAbility(gx,gy){
+  var era=G.hq.era,dmg=(170+G.wave*24)*ERA_DMG[era],radius=5.6,hitAir=era>=3,n=0;
+  G.enemies.slice().forEach(function(e){
+    if(e.dead)return;
+    if(e.def.air&&!hitAir)return;
+    var d=Math.hypot(e.x-gx,e.y-gy);
+    if(d<radius+e.def.r){damageEnemy(e,dmg*(1-0.4*d/(radius+e.def.r)),null,{});n++;}
+  });
+  var gy2=groundYAt(gx,gy);
+  burst3(wx(gx),gy2+3,wz(gy),0xffb35c,42,6.5,0.8,0.8);
+  fire3(wx(gx),gy2+1.5,wz(gy),18);
+  smoke3(wx(gx),gy2+2,wz(gy),8,true,0.9);
+  addDecal(gx,gy,"scorch",1.6);
+  G.shake=Math.max(G.shake,0.55);sfx("boom");
+  floater(gx,gy,7,ABILITY_NAMES[era]+"! "+n+" Treffer","#ffd76a");
+  G.ability=0;updateAbilityBtn();updateHUD();
+}
 function startWave(){
   if(!G||G.over||menuOpen)return;
   audio();
@@ -9735,12 +9273,21 @@ function startWave(){
   var comp=ensurePreview(G.wave);delete G.previewCache[G.hq.era+"-"+G.wave];
   G.spawnQueue=G.spawnQueue.concat(comp);
   G.waveActive=true;
+  G.mainPass=mainPassFor(G.wave);
+  G.weather=weatherFor(G.wave);applyWeather();
+  G.ability=1;updateAbilityBtn();
+  var newP=passList().filter(function(ps){return ps.unlock===G.wave;})[0];
+  if(newP)showBanner("⚠ NEUER PASS OFFEN: "+newP.name+" ⚠");
+  else if(G.weather==="night")showBanner("🌙 NACHTWELLE – Fackeln an, Gegner stärker, Bonus +15 %");
+  else if(G.weather==="rain")showBanner("🌧 REGENWELLE – Turm-Sicht −15 %");
+  else if(G.weather==="fog")showBanner("🌫 NEBELWELLE – Turm-Sicht −20 %");
+
   if(early){
     var bonus=25+G.wave*3;
     G.credits+=bonus;G.earned+=bonus;
     toast("⚡ Welle "+G.wave+" früh gerufen: +"+bonus+" Credits Bonus");
   }
-  toast(DELIVERY_MSG[G.hq.era]);
+  toast(DELIVERY_MSG[G.hq.era]+" ⚠ Hauptangriff: "+G.mainPass.name+" · "+weatherLabelFor(G.wave));
   if(G.wave%10===0){
     showBanner("⚠ BOSS-WELLE "+G.wave+": "+ENEMIES[ERA_BOSSES[G.hq.era]].name+" ⚠");
     sfx("alarm");
@@ -9751,6 +9298,9 @@ function endWave(){
   G.waveActive=false;
   var bonus=Math.round(55+G.wave*8);
   G.credits+=bonus;G.earned+=bonus;
+  var op=openPassBonus();
+  if(op.total>0){bonus+=op.total;G.credits+=op.total;G.earned+=op.total;}
+  if(G.weather==="night"){var nb=Math.round(bonus*0.15);bonus+=nb;G.credits+=nb;G.earned+=nb;}
   var prim=primaryRes(),sec=secondaryRes();
   var primAmt=12+G.wave*2,secAmt=8+G.wave;
   G.res[prim]=(G.res[prim]||0)+primAmt;
@@ -9759,7 +9309,8 @@ function endWave(){
   var bestKey=G.mode==="center"?"bestCenter":"bestFront";
   if(G.wave>save[bestKey]){save[bestKey]=G.wave;persist();}
   toast("✓ Welle "+G.wave+" abgewehrt! +"+bonus+" Credits · Beute: +"+primAmt+" "+
-    RES[prim].icon+" "+RES[prim].name+", +"+secAmt+" "+RES[sec].icon+" "+RES[sec].name);
+    RES[prim].icon+" "+RES[prim].name+", +"+secAmt+" "+RES[sec].icon+" "+RES[sec].name+
+    (op.total>0?" · ⚠ Risiko-Bonus offene Pässe ("+op.open.join(", ")+"): +"+op.total:""));
   sfx("level");
   updateHUD();updateWaveUI();renderShop();
 }
@@ -9781,6 +9332,7 @@ function spawnEnemy(type,at){
   /* Lufteinheiten fliegen sichtbar von weit draussen ein */
   var pos=at||spawnPoint(def.air?clamp(def.speed*3,2.5,9):1.4);
   var hpMul=def.boss?Math.sqrt(scale):scale;
+  if(G.weather==="night")hpMul*=1.12;
   var e={
     id:nextId++,type:type,def:def,x:pos.x,y:pos.y,
     hp:def.hp*hpMul,maxHp:def.hp*hpMul,
@@ -9793,7 +9345,12 @@ function spawnEnemy(type,at){
     damagers:{},wobble:rnd(0,6.28),flash:0,orbit:Math.random()<0.5?1:-1,
     parachute:0,walkPhase:rnd(0,6.28),moving:0
   };
+  if(!def.boss&&G.wave>=4&&Math.random()<0.09){
+    e.elite=true;e.hp*=2.6;e.maxHp*=2.6;
+    e.reward=Math.round(e.reward*3);e.xp=Math.round(e.xp*2);
+  }
   e.mesh=buildEnemyMesh(type);
+  if(e.elite)e.mesh.scale.setScalar(1.22);
   e.parts=e.mesh.userData.parts;
   e.hpBar=hpBar(def.boss?2.2:1.05);
   e.hpBar.position.y=def.h+0.75;
@@ -9808,6 +9365,7 @@ function spawnEnemy(type,at){
   syncEnemyMesh(e,0);
   worldGroup.add(e.mesh);
   G.enemies.push(e);
+  if(e.elite)floater(e.x,e.y,5.2,"👑 ELITE","#ffd76a");
   return e;
 }
 
@@ -10147,7 +9705,7 @@ function syncEnemyMesh(e,dt){
   if(e.parachute<=0&&e.chute){e.mesh.remove(e.chute);removeGroup(e.chute);e.chute=null;}
 }
 
-/* Bauen (kein Bauverbot – komplett zubauen erlaubt) */
+/* Bauen: Türme/Wirtschaft frei, Mauern nur auf fixen Sockeln */
 function canBuild(cx,cy){
   return cx>=0&&cy>=0&&cx<COLS&&cy<ROWS&&!G.occ[key(cx,cy)]&&!nodeAt(cx,cy)&&
     terrainBuildable(cx,cy);
@@ -10160,12 +9718,54 @@ function canBuild2(cx,cy){
   }
   return mx-mn<=0.95;
 }
+function genWallSockets(){
+  var out=[],seen={};
+  passList().forEach(function(p){
+    var inside=p.path.filter(function(pt){return pt[0]>=1&&pt[0]<=COLS-1&&pt[1]>=1&&pt[1]<=ROWS-1;});
+    if(inside.length<3)return;
+    [0.3,0.62].forEach(function(f){
+      var idx=Math.min(inside.length-2,Math.max(1,Math.floor(inside.length*f)));
+      var a=inside[idx-1],b=inside[idx+1]||inside[idx],c=inside[idx];
+      var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+      var px=-dy/l,py=dx/l;
+      for(var o=-1;o<=1;o++){
+        var gx=Math.round(c[0]+px*o-0.5),gy=Math.round(c[1]+py*o-0.5);
+        if(gx<0||gy<0||gx>=COLS||gy>=ROWS)continue;
+        var k=key(gx,gy);if(seen[k])continue;
+        if(Math.hypot(gx+0.5-G.hq.x,gy+0.5-G.hq.y)<4.2)continue;
+        if(!terrainBuildable(gx,gy))continue;
+        if(nodeAt(gx,gy))continue;
+        seen[k]=1;out.push({kind:"socket",cx:gx,cy:gy,x:gx+0.5,y:gy+0.5,pass:p.name,wall:null,mesh:null});
+      }
+    });
+  });
+  return out;
+}
+function buildSocketFoundations(){
+  G.socketGrid={};
+  G.sockets.forEach(function(sk){
+    var g=new THREE.Group();
+    box(g,CELL*0.94,0.3,CELL*0.94,0,0.15,0,MAT(0x8d8578,0.95,0)).receiveShadow=true;
+    [[-0.8,-0.8],[0.8,-0.8],[-0.8,0.8],[0.8,0.8]].forEach(function(c){
+      box(g,0.3,0.55,0.3,c[0],0.42,c[1],MAT(0x655e52,0.95,0));
+    });
+    g.position.set(wx(sk.x),groundYAt(sk.x,sk.y)-0.04,wz(sk.y));
+    g.traverse(function(o){o.userData.struct=sk;});
+    sk.mesh=g;worldGroup.add(g);
+    G.socketGrid[key(sk.cx,sk.cy)]=sk;
+  });
+}
+function freeSocketOf(s){
+  if(s.socket){s.socket.wall=null;if(s.socket.mesh)s.socket.mesh.visible=true;s.socket=null;}
+}
 function createWall(cx,cy){
   var passCell=passDistAt(cx+0.5,cy+0.5)<=2.3;
   var wallHp=Math.round(WALL_HP[G.hq.era]*(passCell?1.6:1));
   var w={id:nextId++,kind:"wall",cx:cx,cy:cy,x:cx+0.5,y:cy+0.5,
     hp:wallHp,maxHp:wallHp,invested:wallCost(),flash:0,pass:passCell};
   G.walls.push(w);G.occ[key(cx,cy)]=w;
+  var skw=G.socketGrid[key(cx,cy)];
+  if(skw){skw.wall=w;w.socket=skw;skw.mesh.visible=false;}
   rebuildWallMesh(w);refreshWallNeighbors(cx,cy);
   return w;
 }
@@ -10185,6 +9785,11 @@ function buildAt(cx,cy){
   if(G.over||!G.build)return false;
   var cost=buildCostObj(G.build);
   if(G.build==="wall"||TOWERS[G.build]){
+    if(G.build==="wall"){
+      var skb=G.socketGrid[key(cx,cy)];
+      if(!skb){toast("🧱 Mauern nur auf Mauer-Sockeln! Die Fundamente an den Engpässen sind fix vorgegeben – Türme und Wirtschaft darfst du frei bauen.");return false;}
+      if(skb.wall){toast("Auf diesem Sockel steht schon eine Mauer");return false;}
+    }
     if(!canBuild(cx,cy)){
       if(nodeAt(cx,cy))toast("⛏ Vorkommen: Hier nur ein Abbaugebäude (Tab Wirtschaft, Taste B)");
       else if(!terrainBuildable(cx,cy))
@@ -10246,7 +9851,7 @@ function towerStats(t){
   return{
     dmg:def.dmg*ERA_DMG[t.era]*lvlMul*t.dmgMul*(1+hBonus*0.11),
     rate:def.rate*t.rateMul*(1+(t.era-1)*0.12),
-    range:def.range+t.rangeAdd+(t.era-1)*0.54+hBonus,
+    range:(def.range+t.rangeAdd+(t.era-1)*0.54+hBonus)*(G&&G.rangeMul?G.rangeMul:1),
     heightBonus:hBonus,
     airOnly:!!def.airOnly&&t.era>=3,
     splash:(def.splash||0)+t.splashAdd,
@@ -10325,7 +9930,7 @@ function repairStructure(s){
   if(s.hp>=s.maxHp){toast("Bereits voll repariert");return;}
   var cost=repairCost(s);
   if(G.credits<cost){toast("Reparatur kostet "+cost+" Credits");return;}
-  G.credits-=cost;s.hp=s.maxHp;
+  G.credits-=cost;s.hp=s.maxHp;s.lowWarned=false;
   burst3(wx(s.x),groundYAt(s.x,s.y)+2.2,wz(s.y),0x8fd65a,15,3,0.55);
   sfx("build");
   if(s.kind!=="hq")computeFlow();
@@ -10342,7 +9947,7 @@ function sellStructure(s){
   if(s.kind==="eco"||s.kind==="storage"){
     for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)delete G.occ[key(s.cx+dx,s.cy+dy)];
   }else delete G.occ[key(s.cx,s.cy)];
-  if(s.kind==="wall")G.walls=G.walls.filter(function(w){return w!==s;});
+  if(s.kind==="wall"){freeSocketOf(s);G.walls=G.walls.filter(function(w){return w!==s;});}
   else if(s.kind==="eco"){G.eco=G.eco.filter(function(b){return b!==s;});freeEcoBuilding(s);}
   else if(s.kind==="storage"){G.storages=G.storages.filter(function(x){return x!==s;});freeStorage(s);}
   else G.towers=G.towers.filter(function(t){return t!==s;});
@@ -10370,11 +9975,6 @@ function upgradeHQ(){
     rebuildWallMesh(w);
   });
   rebuildHQMesh();
-  if(G.mode==="front"){
-    buildCity(hq.era);
-    floater(hq.x,hq.y+16,9.5,"🏘 Stadt: "+next.name,"#ffd76a");
-    burst3(0,terrainH(0,MAP_HZ+30)+5,MAP_HZ+30,next.accent,30,7,0.8,0.9);
-  }
   /* Alle bestehenden Türme verwandeln sich sichtbar ins neue Zeitalter */
   var risen=0;
   G.towers.forEach(function(t){
@@ -10448,6 +10048,14 @@ function damageEnemy(e,dmg,src,opts){
     e.damagers[src.id]={tower:src,time:G.time};
     if(src.empHit&&Math.random()<0.22){e.stunUntil=Math.max(e.stunUntil,G.time+0.55);applySlow(e,0.5,1.4);}
   }
+  if(src&&src.kind==="tower"&&src.type==="tesla"&&G.time<e.slowUntil&&e.slowFactor>0){
+    /* Kombo Frost+Tesla: verlangsamte (gefrostete) Ziele zerbrechen am Blitz */
+    d*=1.4;
+    if(Math.random()<0.25){
+      e.stunUntil=Math.max(e.stunUntil,G.time+0.7);
+      floater(e.x,e.y,enemyAltitude(e)+3,"❄⚡ Frostbruch!","#a8e8ff");
+    }
+  }
   e.hp-=d;e.flash=1;
   if(e.hp<=0&&!e.dead){
     e.dead=true;G.kills++;save.totalKills++;
@@ -10461,7 +10069,7 @@ function damageEnemy(e,dmg,src,opts){
       G.shake=Math.max(G.shake,0.8);sfx("boom");
       floater(e.x,e.y,enemyAltitude(e)+e.def.h+3.4,"BOSS BESIEGT! +"+e.reward,"#ffd76a");
       toast("💥 "+e.def.name+" besiegt! +"+e.reward+" Credits");
-    }else if(e.def.air||e.def.r>0.44)sfx("boom");
+    }else if(e.elite){floater(e.x,e.y,enemyAltitude(e)+e.def.h+2.6,"👑 ELITE BESIEGT! +"+e.reward,"#ffd76a");sfx("boom");}else if(e.def.air||e.def.r>0.44)sfx("boom");
     if(e.def.carrier&&!e.deployed){
       for(var i=0;i<2;i++){
         var s=spawnEnemy(i?ROLE_TYPES.pioneer[G.hq.era]:ROLE_TYPES.inf[G.hq.era],{x:e.x+rnd(-0.4,0.4),y:e.y+rnd(-0.4,0.4)});
@@ -10486,7 +10094,15 @@ function damageStructure(s,dmg,attacker){
   if(!s||s.hp<=0||G.over)return;
   if(attacker&&attacker.def&&attacker.def.wallMul&&
      (s.kind==="wall"||s.kind==="eco"||s.kind==="storage"))dmg*=attacker.def.wallMul;
+  if(attacker&&attacker.def&&attacker.def.boss&&s.kind==="wall"){
+    dmg*=1.8;
+    if(Math.random()<0.3)floater(s.x,s.y,4.4,"💥 BOSS RAMMT DIE MAUER!","#ff9a86");
+  }
   s.hp-=dmg;s.flash=1;
+  if(s.kind==="wall"&&s.hp>0&&s.hp<s.maxHp*0.3&&!s.lowWarned){
+    s.lowWarned=true;
+    toast("⚠ Mauer fast durchbrochen! Anklicken und reparieren (Taste R) – feindliche Pioniere flicken ihre Rammböcke, deine Mauern repariert niemand automatisch!");
+  }
   if(s.kind==="hq"){
     G.shake=Math.max(G.shake,0.22);
     if(Math.random()<0.4)smoke3(wx(s.x)+rnd(-1.6,1.6),groundYAt(s.x,s.y)+3.6,wz(s.y)+rnd(-1.6,1.6),1,true,0.4);
@@ -10502,7 +10118,7 @@ function damageStructure(s,dmg,attacker){
     if(s.kind==="eco"||s.kind==="storage"){
       for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)delete G.occ[key(s.cx+dx,s.cy+dy)];
     }else delete G.occ[key(s.cx,s.cy)];
-    if(s.kind==="wall")G.walls=G.walls.filter(function(w){return w!==s;});
+    if(s.kind==="wall"){freeSocketOf(s);G.walls=G.walls.filter(function(w){return w!==s;});}
     else if(s.kind==="eco"){G.eco=G.eco.filter(function(b){return b!==s;});freeEcoBuilding(s);}
     else if(s.kind==="storage"){
       G.storages=G.storages.filter(function(x){return x!==s;});freeStorage(s);
@@ -10737,6 +10353,10 @@ function attackStructure(e,s,dt){
   if(e.cool>0)return;
   e.cool=0.85;
   damageStructure(s,e.dmg*0.85,e);
+  if(e.def.boss&&s.kind==="tower"&&s.hp>0){
+    s.stunT=G.time+3;
+    floater(s.x,s.y,5.2,"⚡ Turm betäubt (3 s)!","#ffd76a");
+  }
   var hx=wx(s.x)+rnd(-0.7,0.7),hz=wz(s.y)+rnd(-0.7,0.7),hy=structGroundY(s);
   burst3(hx,hy+1.5,hz,0xffd76a,5,2.8,0.45);
   if(e.type==="pioneer"){
@@ -10773,6 +10393,19 @@ function updateEnemies(dt){
         }
       });
     }
+    if(ROLE_TYPES.pioneer[G.hq.era]===e.type){
+      e.repairCool=(e.repairCool||0)-dt;
+      if(e.repairCool<=0){
+        e.repairCool=0.7;
+        G.enemies.forEach(function(o){
+          if(o!==e&&!o.dead&&!o.def.air&&(o.def.r>=0.44||o.def.spawns||o.def.boss)&&
+             o.hp<o.maxHp&&dist2(o,e)<3.4){
+            o.hp=Math.min(o.maxHp,o.hp+o.maxHp*0.035);
+            if(Math.random()<0.5)burst3(wx(o.x),groundYAt(o.x,o.y)+1.6,wz(o.y),0xffb35c,2,1.5,0.4);
+          }
+        });
+      }
+    }
     if(e.def.drops&&e.specialCool<=0&&e.x>1&&e.x<COLS-1&&e.y>1&&e.y<ROWS-1){
       e.specialCool=e.def.boss?5:6.5;
       var para=spawnEnemy(Math.random()<0.35?ROLE_TYPES.pioneer[G.hq.era]:ROLE_TYPES.inf[G.hq.era],{x:e.x,y:e.y});
@@ -10783,6 +10416,16 @@ function updateEnemies(dt){
       e.specialCool=e.def.boss?3.2:3.8;
       spawnEnemy("drone",{x:e.x+rnd(-0.5,0.5),y:e.y+rnd(-0.5,0.5)});
       burst3(wx(e.x),groundYAt(e.x,e.y)+enemyAltitude(e),wz(e.y),0xc89aff,7,2.4,0.5);
+    }
+    if(e.def.boss){
+      if(e.bossSpawnT===undefined)e.bossSpawnT=5;
+      e.bossSpawnT-=dt;
+      if(e.bossSpawnT<=0&&G.enemies.length<160){
+        e.bossSpawnT=7;
+        for(var bi=0;bi<2;bi++)
+          spawnEnemy(ROLE_TYPES.inf[G.hq.era],{x:e.x+rnd(-0.7,0.7),y:e.y+rnd(-0.7,0.7)});
+        floater(e.x,e.y,enemyAltitude(e)+3.4,"⚠ Boss ruft Verstärkung!","#ff9a86");
+      }
     }
     if(e.parachute>0)e.parachute-=dt;
     if(stunned){syncEnemyMesh(e,dt);continue;}
@@ -10894,6 +10537,10 @@ function updateTowers(dt){
   G.towers.forEach(function(t){
     var def=TOWERS[t.type],st=towerStats(t);
     t.cool-=dt;t.flash=Math.max(0,t.flash-dt*8);t.recoil=Math.max(0,t.recoil-dt*7);
+    if(t.stunT&&G.time<t.stunT){
+      if(Math.random()<dt*4)burst3(wx(t.x),structGroundY(t)+3,wz(t.y),0xffd76a,2,1.6,0.4);
+      return;
+    }
     if(t.head){
       var targetYaw=-t.angle;
       var cur=t.head.rotation.y;
@@ -11094,14 +10741,30 @@ function impact(p){
       smoke3(p.tx,p.ty+0.4,p.tz,4,true,0.6);
       if(p.ty<groundYAt(gx,gy)+2.5)addDecal(gx,gy,"crater",p.splash*0.62);
       G.shake=Math.max(G.shake,0.14);sfx("boom");
+      var anyBurn=false;
       G.enemies.slice().forEach(function(e){
         if(e.dead)return;
         var d=Math.sqrt(Math.pow(e.x-gx,2)+Math.pow(e.y-gy,2));
         if(d<p.splash+e.def.r){
+          if(G.time<e.burnUntil)anyBurn=true;
           var fall=1-0.55*(d/(p.splash+e.def.r));
           damageEnemy(e,p.dmg*fall,p.src,p.opts);
         }
       });
+      if(anyBurn){
+        /* Kombo Feuer+Öl: Artillerie-Treffer auf brennende Gegner = Flächenbrand */
+        floater(gx,gy,6,"🔥 FLÄCHENBRAND!","#ff8a3c");
+        fire3(p.tx,p.ty+0.5,p.tz,14);
+        G.enemies.slice().forEach(function(e){
+          if(e.dead||e.def.air)return;
+          var d2=Math.sqrt(Math.pow(e.x-gx,2)+Math.pow(e.y-gy,2));
+          if(d2<p.splash+1.3){
+            e.burnUntil=G.time+2.6;
+            e.burnDps=Math.max(e.burnDps,p.dmg*0.3);
+            e.burnSrc=p.src;
+          }
+        });
+      }
     }else if(p.target&&!p.target.dead){
       var mul=1;
       if(p.opts.airMul&&p.target.def.air)mul=p.opts.airMul;
@@ -11135,7 +10798,7 @@ var cam={target:new THREE.Vector3(0,0,3),az:0.52,el:0.79,dist:148,
 function camHome(){
   var aspect=window.innerWidth/window.innerHeight;
   if(G&&G.mode==="front"){
-    /* Kompakte Karte: Festung unten, Stadt dahinter im Bild, Front von oben */
+    /* Kompakte Karte: Festung unten auf dem Sporn, Bergkamm dahinter, Front von oben */
     cam.tTarget.set(0,groundYAt(28,28.5)+1.5,17);
     cam.tAz=0;cam.tEl=0.75;
     cam.tDist=aspect<0.75?142:(aspect<1.15?126:116);
@@ -11209,7 +10872,6 @@ function miniTerrain(){
     else if(h>2.8)col="#679a48";
     else if(h>1.4)col="#578c3e";
     else col="#4a7d36";
-    if(terrainMode==="front"&&gy>=ROWS&&h>0.2)col="#b39a68";
     g.fillStyle=col;
     g.fillRect(gx*3,(gy+2)*3,3,3);
   }
@@ -11219,20 +10881,10 @@ function miniTerrain(){
 function drawMinimap(){
   if(!miniCtx||!G)return;
   var w=miniCanvas.width,h=miniCanvas.height,g=miniCtx;
-  var cityRows=G.mode==="front"?15:0,totalRows=ROWS+cityRows;
+  var cityRows=0,totalRows=ROWS;
   var sx=w/COLS,sy=h/totalRows;
   g.fillStyle="#2e6d86";g.fillRect(0,0,w,h);
   g.drawImage(miniTerrain(),0,6,COLS*3,totalRows*3,0,0,w,h);
-  if(cityRows){ /* Stadt hinter der Festung */
-    var cityY=ROWS*sy,cityH=cityRows*sy;
-    g.fillStyle="#8a7a5a";g.fillRect(w/2-2,cityY,4,cityH-3);
-    for(var ci=0;ci<52;ci++){
-      var fx=(Math.sin(ci*127.1)*43758.5453)%1,fy=(Math.sin(ci*311.7)*12543.123)%1;
-      g.fillStyle=ci%3?"#8a5a3a":"#f2e6cc";
-      g.fillRect(9+Math.abs(fx)*(w-22),cityY+3+Math.abs(fy)*(cityH-10),4,3.4);
-    }
-    g.fillStyle="#ffffff";g.fillRect(w*0.36,cityY+cityH*0.34,5,7);
-  }
   /* Pässe: Pfeile + Namen, gesperrte grau */
   g.font="700 10px 'Segoe UI',sans-serif";
   g.textAlign="center";
@@ -11298,7 +10950,7 @@ function drawMinimap(){
   function jump(ev){
     var r=el.getBoundingClientRect();
     var gx=clamp((ev.clientX-r.left)/r.width,0,1)*COLS;
-    var gy=clamp((ev.clientY-r.top)/r.height,0,1)*(ROWS+(G&&G.mode==="front"?15:0));
+    var gy=clamp((ev.clientY-r.top)/r.height,0,1)*ROWS;
     cam.tTarget.x=wx(gx);cam.tTarget.z=wz(gy);
     clampCam();drawMinimap();
   }
@@ -11414,11 +11066,16 @@ function updateHover(){
     hoverBox.scale.set(1,1,1);
     hoverBox.position.set(wx(cx+0.5),cellH(cx,cy)+0.14,wz(cy+0.5));
     ok=canBuild(cx,cy)&&canAfford(cost);
+    if(G.build==="wall"){var skH=G.socketGrid[key(cx,cy)];ok=!!(skH&&!skH.wall)&&canAfford(cost);}
     if(node&&!node.occupiedBy)showHoverTip(nodeTipHtml(node));
     else if(!terrainBuildable(cx,cy))
       showHoverTip("⛰ <b>Zu steil</b> – Klippe oder Schneegipfel, hier kann man nicht bauen.");
-    else if(G.build==="wall"&&passDistAt(cx+0.5,cy+0.5)<=2.3)
-      showHoverTip("⛰ <b>Engpass!</b> Eine Mauer hier sperrt den Pass und hat <b>+60 % HP</b>.");
+    else if(G.build==="wall"){
+      var skT=G.socketGrid[key(cx,cy)];
+      if(skT&&!skT.wall)showHoverTip("🧱 <b>Mauer-Sockel ("+skT.pass+")</b> – hier Mauer bauen: sperrt den Engpass, <b>+60 % HP</b>. Kosten: "+costText(cost));
+      else if(skT&&skT.wall)showHoverTip("Hier steht schon eine Mauer.");
+      else showHoverTip("🧱 <b>Keine Mauerstelle.</b> Mauern gehen nur auf den fixen Sockeln (Fundamente an den Engpässen) – Türme darfst du frei bauen.");
+    }
     else if(G.build!=="wall"){
       var hh2=cellH(cx,cy),hb3=clamp((hh2-1.2)*0.2,0,1.7);
       showHoverTip(hb3>0.15
@@ -11458,6 +11115,12 @@ function selectStruct(s){
 function handleTap(clientX,clientY,shiftKey){
   if(menuOpen||!G||G.over)return;
   audio();
+  if(G.abilityTarget){
+    var pk=pickGround(clientX,clientY);
+    if(pk)strikeAbility(pk.gx,pk.gy);
+    G.abilityTarget=false;updateAbilityBtn();
+    return;
+  }
   var pick=pickGround(clientX,clientY);
   if(G.build&&pick&&pick.cx>=0&&pick.cy>=0&&pick.cx<COLS&&pick.cy<ROWS&&
      !G.occ[key(pick.cx,pick.cy)]){
@@ -11604,7 +11267,10 @@ function updateWaveUI(){
   $("wavePreview").innerHTML=wavePreviewText(next)+
     "<br>Angriff über: <b>"+unlockedPasses(next).map(function(p){return p.name;}).join(", ")+"</b>"+
     (newPass?"<br><b>⚠ Neuer Pass öffnet sich: "+newPass.name+"!</b>":"")+
-    (next%10===0?"<br><b>⚠ Boss-Welle: "+ENEMIES[ERA_BOSSES[G.hq.era]].name+"!</b>":"");
+    "<br>⚠ Hauptangriff: <b>"+mainPassFor(next).name+"</b> · Wetter: <b>"+weatherLabelFor(next)+"</b>"+
+    (next>=4?"<br>👑 Elite-Gegner möglich (2,6× HP, 3× Belohnung)":"")+
+    (next%10===0?"<br><b>⚠ Boss-Welle: "+ENEMIES[ERA_BOSSES[G.hq.era]].name+" – rammt Mauern, betäubt Türme, ruft Verstärkung!</b>":"");
+  updateAbilityBtn();
   var hq=G.hq;
   if(hq.era>=5){
     $("btnHQ").textContent="🏰 Nano-Zeitalter erreicht (MAX)";
@@ -11643,7 +11309,7 @@ function renderShop(){
     });
     var wcost=wallCostObj();
     html+="<button class='build-btn"+(G.build==="wall"?" sel":"")+(canAfford(wcost)?"":" cant")+
-      "' data-build='wall' title='"+ERAS[G.hq.era].wall+" – blockiert Gegner, zerstörbar. Kosten: "+
+      "' data-build='wall' title='"+ERAS[G.hq.era].wall+" – nur auf fixen Mauer-Sockeln an den Engpässen baubar (+60 % HP dort). Kosten: "+
       costPlainText(wcost)+"'><span class='key'>W</span>"+
       TOWER_ICONS.wall+"<span class='nm'>"+ERAS[G.hq.era].wall+"</span><span class='cost'>"+costText(wcost)+"</span></button>";
   }else{
@@ -11706,6 +11372,13 @@ function renderInspector(){
       "<span>Wirtschaft</span><b>"+G.eco.length+" Abbau · "+G.storages.length+" Lager · "+G.carriers.length+" Transporte</b>"+
       "<span>Mauer-Typ</span><b>"+ERAS[s.era].wall+"</b></div>";
     if(s.hp<s.maxHp)html+="<div class='rowbtns'><button class='btn small' id='inspRepair'>🔧 Reparieren ("+repairCost(s)+")</button></div>";
+  }else if(s.kind==="socket"){
+    html+="<h3>Inspektor</h3><p class='info-name'>🧱 Mauer-Sockel · "+s.pass+"</p>"+
+      "<p class='info-sub'>Fixes Fundament an einem Engpass: Hier – und nur hier – kannst du eine <b>"+ERAS[G.hq.era].wall+"</b> bauen. Sockel-Mauern sperren den Pass und bekommen <b>+60 % HP</b>. Ausbau läuft übers HQ-Zeitalter, Reparatur per Klick auf die Mauer (Taste R).</p>"+
+      "<div class='kv'><span>Mauer</span><b>"+ERAS[G.hq.era].wall+"</b>"+
+      "<span>Kosten</span><b>"+costText(buildCostObj("wall"))+"</b>"+
+      "<span>HP (Engpass)</span><b>"+Math.round(WALL_HP[G.hq.era]*1.6)+"</b></div>"+
+      "<div class='rowbtns'><button class='btn small primary' id='inspBuildWall'>🧱 Mauer bauen</button></div>";
   }else if(s.kind==="wall"){
     html+="<h3>Inspektor</h3><p class='info-name'>🧱 "+ERAS[G.hq.era].wall+
       (s.pass?" · ⛰ Passmauer":"")+"</p>"+
@@ -11786,12 +11459,16 @@ function renderInspector(){
     html+="<button class='btn small danger' id='inspSell'>Verkaufen (+"+Math.round(s.invested*0.6)+")</button></div>";
   }
   el.innerHTML=html;
-  var rb=$("inspRepair"),sb=$("inspSell"),kb=$("inspSkill"),mb=$("inspModern"),bb=$("inspBuildEco");
+  var rb=$("inspRepair"),sb=$("inspSell"),kb=$("inspSkill"),mb=$("inspModern"),bb=$("inspBuildEco"),wb=$("inspBuildWall");
   if(bb)bb.addEventListener("click",function(){
     var type=RES_BUILDING[NODE_TYPES[s.type].res];
     G.shopTab="eco";
     if(G.build!==type)setBuild(type);else renderShop();
     buildAt(s.cx,s.cy);
+  });
+  if(wb)wb.addEventListener("click",function(){
+    if(G.build!=="wall")setBuild("wall");
+    if(buildAt(s.cx,s.cy))selectStruct(G.occ[key(s.cx,s.cy)]||s);
   });
   if(rb)rb.addEventListener("click",function(){repairStructure(s);});
   if(sb)sb.addEventListener("click",function(){sellStructure(s);});
@@ -11844,6 +11521,7 @@ function setBuild(type){
 }
 $("btnWave").addEventListener("click",startWave);
 $("btnHQ").addEventListener("click",function(){audio();upgradeHQ();});
+$("btnAbility").addEventListener("click",function(){armAbility();});
 $("btnPause").addEventListener("click",function(){
   if(menuOpen)return;G.paused=!G.paused;updateHUD();
 });
@@ -11882,11 +11560,12 @@ document.addEventListener("keydown",function(ev){
     var idx=k==="0"?3:Number(k)-7;
     if(ecoTypes[idx])setBuild(ecoTypes[idx]);
   }
+  else if(k==="f")armAbility();
   else if(k==="q")cam.tAz+=0.45;
   else if(k==="e")cam.tAz-=0.45;
   else if(k==="r"&&G.sel)repairStructure(G.sel);
   else if(k==="x"&&G.sel)sellStructure(G.sel);
-  else if(k==="escape"){G.build=null;selectStruct(null);renderShop();updateHover();refreshNodeHighlights();}
+  else if(k==="escape"){G.build=null;G.abilityTarget=false;updateAbilityBtn();selectStruct(null);renderShop();updateHover();refreshNodeHighlights();}
   else if(k==="enter"&&!G.waveActive)startWave();
 });
 
@@ -11911,8 +11590,8 @@ function startMode(mode){
   camHome();
   cam.target.copy(cam.tTarget);cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
   toast(mode==="front"?
-    "⛰ Festung auf dem Bergsporn, Stadt im Tal dahinter! Gegner kommen über die Nordpässe hinab und die Serpentinen herauf – sperre die Engpässe (Mauern +60 % HP), Türme auf Anhöhen schiessen weiter. Wirtschaft: Taste B.":
-    "⛰ Bergfestung! Gegner kommen durch Ost-/Südtal von unten und über die Pässe von oben. Mauern in Engpässen +60 % HP, Türme auf Anhöhen stärker. Wirtschaft: Taste B.");
+    "⛰ Festung auf dem Bergsporn, Bergkamm im Rücken! Gegner kommen über die Nordpässe herab, per Schiff an der Ostküste und über den Westpass – sperre die Engpässe (Mauern +60 % HP), Türme auf Anhöhen schiessen weiter. Wirtschaft: Taste B.":
+    "⛰ Bergfestung! Wasser nur im Osten: Schiffe landen an der Ostküste, alle anderen Seiten sind Berg – Kolonnen kommen über Nord-, West-, Süd- und Südwestpass herab. Mauern in Engpässen +60 % HP, Türme auf Anhöhen stärker. Wirtschaft: Taste B.");
 }
 $("modeCenter").addEventListener("click",function(){startMode("center");});
 $("modeFront").addEventListener("click",function(){startMode("front");});
@@ -11931,12 +11610,12 @@ function buildDemo(){
    ["tesla",49,27],["rail",45,45]].forEach(function(t){
     if(!nodeAt(t[1],t[2])&&canBuild(t[1],t[2]))createTower(t[0],t[1],t[2]);
   });
-  /* Mauern quer durch die Rampen-Engpässe */
-  for(var y=32;y<=39;y++)if(canBuild(58,y))createWall(58,y);       /* Osttal */
-  for(var x=48;x<=55;x++)if(canBuild(x,44))createWall(x,44);       /* Südtal */
-  for(var y2=34;y2<=41;y2++)if(canBuild(40,y2))createWall(40,y2);  /* Westpass */
-  for(var y3=21;y3<=28;y3++)if(canBuild(42,y3))createWall(42,y3);  /* Nordpass */
-  for(var x2=55;x2<=62;x2++)if(canBuild(x2,25))createWall(x2,25);  /* Nordostpass */
+  /* Demo-Mauern auf den fixen Sockeln an den Engpässen */
+  [[58,35],[51,44],[40,37],[42,24],[58,25]].forEach(function(a){
+    var near=G.sockets.filter(function(sk){return !sk.wall&&Math.hypot(sk.x-a[0],sk.y-a[1])<7;})
+      .sort(function(p2,q2){return Math.hypot(p2.x-a[0],p2.y-a[1])-Math.hypot(q2.x-a[0],q2.y-a[1]);});
+    near.slice(0,3).forEach(function(sk){if(canBuild(sk.cx,sk.cy))createWall(sk.cx,sk.cy);});
+  });
   /* Demo-Wirtschaft: Steinbruch + Farm mit Arbeitern und Karren */
   var demoSlots=["A","C","B"];
   demoSlots.forEach(function(slot){
@@ -12022,7 +11701,6 @@ function animate(now){
     clouds.forEach(function(c){
       if(!REDUCED){c.position.x+=dt*1.1;if(c.position.x>470)c.position.x=-470;}
     });
-    updateCityWalkers(dt,elapsed);
     updateBirds(elapsed);
     if(!REDUCED&&passFlames.length&&Math.random()<dt*7){
       var pf2=passFlames[Math.floor(Math.random()*passFlames.length)];
@@ -12049,9 +11727,9 @@ function animate(now){
         rnd(0.4,1.1),rnd(-0.12,0.12),rnd(-0.3,0.3),
         rnd(2.4,4.2),rnd(0.32,0.55),0xfff2c8,-0.02,0,0.25);
     }
-    if(cityGroup&&cityGroup.visible&&citySmoke.length&&Math.random()<dt*2.4){
-      var cs=citySmoke[Math.floor(Math.random()*citySmoke.length)];
-      smoke3(cs.x,cs.y,cs.z,1,false,0.28);
+    if(G&&(G.weather==="rain")&&!REDUCED&&Math.random()<dt*30){
+      spawnParticle(sparks,cam.target.x+rnd(-46,46),cam.target.y+rnd(16,26),cam.target.z+rnd(-34,34),
+        rnd(-1,1),-26,rnd(-1,1),0.55,rnd(0.4,0.7),0x9fc8e8,0,0,0.1);
     }
     updateParticles(sparks,dt);
     updateParticles(smokeSys,dt);
