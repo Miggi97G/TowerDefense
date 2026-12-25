@@ -97,6 +97,9 @@
   #buildHint{position:fixed;left:10px;z-index:18;max-width:300px;padding:8px 11px;font-size:12px;line-height:1.5;color:var(--muted);
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #buildHint b{color:var(--ink)}
+  #minimap{position:fixed;left:10px;z-index:19;width:168px;height:124px;padding:4px;cursor:pointer;
+    bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #minimap canvas{display:block;width:100%;height:100%;border-radius:6px}
   #camBtns{position:fixed;right:10px;z-index:20;display:flex;gap:5px;
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #camBtns .btn{min-width:2.5rem;padding:6px 8px;font-size:15px}
@@ -155,6 +158,7 @@
     #btnPanelToggle{display:block}
     .build-btn{min-width:76px;flex-basis:76px;padding:4px 4px 5px}
     .build-btn .nm{font-size:10px;white-space:nowrap;letter-spacing:-0.02em}.build-btn svg{width:30px;height:22px}
+    #minimap{width:104px;height:78px;left:8px;bottom:calc(224px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #camBtns{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:8px;right:auto}
     #camBtns.shifted{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .overlay{justify-content:center;align-items:flex-start;padding:10px 8px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -198,8 +202,9 @@
 </aside>
 
 <div id="buildHint" class="plate"><b>Kamera:</b> Ziehen schwenkt, Rechtsziehen oder Q/E dreht, Mausrad zoomt.<br>
-<b>Bauen:</b> unten wählen, dann aufs Feld klicken (44 × 32 Felder). Alles zubauen ist erlaubt – Gegner sprengen die schwächste Mauer.</div>
+<b>Bauen:</b> unten wählen, dann aufs Feld klicken (98 × 72 Felder). Alles zubauen ist erlaubt – Gegner sprengen die schwächste Mauer.</div>
 
+<div id="minimap" class="plate" title="Minimap – klicken zum Springen"><canvas id="minimapCanvas" width="320" height="232"></canvas></div>
 <nav id="buildbar" class="plate" aria-label="Bauen"></nav>
 <div id="camBtns">
   <button class="btn" id="camLeft" title="Kamera links drehen (Q)">⟲</button>
@@ -213,7 +218,7 @@
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
     <h2>Zone Defense <span class="d3">3D</span></h2>
-    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D, auf einem deutlich grösseren Baufeld (44 × 32 Felder). Baue Steinmauern mit Zinnen, Bogenschützen- und Ballisten-Türme frei auf der Insel; komplett zubauen ist erlaubt, dann brechen die Gegner durch deine schwächste Stelle. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, neue Türme und Gegner ins nächste Zeitalter.</p>
+    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D, auf einem fünfmal so grossen Baufeld (98 × 72 Felder) mit Platz für grosse Festungen und spätere Wirtschaftsgebäude. Baue Steinmauern mit Zinnen, Bogenschützen- und Ballisten-Türme frei auf der Insel; komplett zubauen ist erlaubt, dann brechen die Gegner durch deine schwächste Stelle. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, neue Türme und Gegner ins nächste Zeitalter.</p>
     <div class="mode-grid">
       <button class="mode" id="modeCenter">
         <div class="nm">◎ Zentral-Verteidigung</div>
@@ -222,13 +227,14 @@
       </button>
       <button class="mode" id="modeFront">
         <div class="nm">▸ Front-Verteidigung</div>
-        <div class="ds">Festung am unteren Bildrand, Baufläche davor. Die Gegner kommen als breite Front von oben – später mit Flanken- und Luftangriffen.</div>
+        <div class="ds">Festung ganz unten am Landrand, Baufläche bis fast an den unteren Kartenrand – kein Wasser hinter dir. Die Gegner landen oben an der Spawn-Küste und kommen als breite Front von oben, später auch von den Flanken und aus der Luft.</div>
         <div class="best" id="bestFront"></div>
       </button>
     </div>
     <div class="howto">
       <b>Kamera:</b> Ziehen = schwenken · Rechtsziehen / <b>Q</b>/<b>E</b> = drehen · Mausrad / Pinch = zoomen.<br>
       <b>Spielen:</b> <b>1–6</b> Türme, <b>W</b> Mauer, <b>R</b> Reparieren, <b>X</b> Verkaufen, <b>Space</b> Pause. Credits gibt es für Kills, Wellen-Boni und HQ-Income.
+      Gegner werden zeitaltergerecht angeliefert: Landungsboote und Galeonen legen an der Küste an, später kommen Landungsboote, Transportflugzeuge mit Fallschirmjägern, Dropships und Nano-Trägerschiffe. Zeppeline lassen ebenfalls Truppen ab. Die <b>Minimap</b> unten links zeigt die ganze Karte – klicken springt mit der Kamera dorthin.
       Alle 5 Level wählt ein Turm einen Spezial-Skill (★ anklicken). <b>CAP</b> heisst: Turm wartet aufs HQ-Zeitalter.
       Im Mittelalter kämpfen Bogenschützen, Ballisten und Katapulte gegen Ritter, Rammböcke und Belagerungstürme. Später werden daraus Kanonen, MG-Nester, Flak, Tesla- und Rail-Türme bis zu Nano-Schwärmen. Beim HQ-Upgrade verwandeln sich alle bestehenden Türme automatisch ins neue Zeitalter – Modell, Name, Geschosse und Effekte inklusive. Neue Türme werden immer im aktuellen HQ-Zeitalter gebaut. Alle 10 Wellen kommt ein Boss des aktuellen Zeitalters.
     </div>
@@ -4952,7 +4958,9 @@ window.addEventListener("error",function(ev){
   var b=document.getElementById("errBox");
   if(b){b.style.display="block";b.textContent="Fehler: "+(ev.message||ev.type);}
 });
-var COLS=44,ROWS=32,CELL=2,SAVE_KEY="zone-defense-3d-v1";
+var COLS=98,ROWS=72,CELL=2,SAVE_KEY="zone-defense-3d-v1";
+/* Halbe Welt-Ausdehnung der Baufläche + Rand (für Terrain/Küste/Wasser) */
+var MAP_HX=COLS*CELL/2+1.5,MAP_HZ=ROWS*CELL/2+1.5;
 var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 var ERAS=[null,
@@ -4967,16 +4975,32 @@ var WALL_HP=[0,340,580,1080,1900,3100];
 var WALL_COST=16;
 var WALL_COSTS=[0,16,24,34,48,66];
 var ERA_COST_MUL=[0,1,1.3,1.65,2.15,2.8];
+/* ================================================================
+   WIRTSCHAFT (Vorbereitung) · Spaeter hier Wirtschaftsgebäude eintragen:
+   ECONOMY_BUILDINGS = { mine:{name:"Mine",cost:...,income:...,era:1}, ... }
+   Gebaute Gebäude landen in G.economy.buildings ({type,cx,cy,...}) und
+   economyIncome() summiert ihr Einkommen automatisch zum HQ-Income.
+   Die grosse Karte (98x72) laesst dafuer genug Bauplatz frei.
+   ================================================================ */
+var ECONOMY_BUILDINGS={};
+function economyIncome(){
+  var sum=ERAS[G?G.hq.era:1].income;
+  if(G&&G.economy)G.economy.buildings.forEach(function(b){
+    var def=ECONOMY_BUILDINGS[b.type];
+    if(def)sum+=def.income||0;
+  });
+  return sum;
+}
 function wallCost(){return WALL_COSTS[G?G.hq.era:1];}
 function towerCost(type){return Math.round(TOWERS[type].cost*ERA_COST_MUL[G?G.hq.era:1]/5)*5;}
 
 var TOWERS={
- mg:   {name:"MG-Nest",key:"1",cost:60,dmg:8,rate:5.0,range:3.6,hp:430,air:0.35,headY:2.5,desc:"Anti-Infanterie, feuert sehr schnell. Trifft Luft nur schwach."},
- at:   {name:"AT-Geschütz",key:"2",cost:110,dmg:85,rate:0.55,range:4.4,hp:540,ap:true,headY:2.7,desc:"Panzerbrechend: Bonus gegen gepanzerte Ziele."},
- flak: {name:"Flak",key:"3",cost:95,dmg:31,rate:2.2,range:4.8,hp:460,airOnly:true,splash:0.9,headY:2.9,desc:"Nur Luftabwehr, Burst + Splash gegen Flieger & Zeppeline."},
- arti: {name:"Artillerie",key:"4",cost:140,dmg:95,rate:0.4,range:6.2,minRange:1.8,hp:500,splash:1.25,headY:2.6,desc:"Indirektes AoE-Feuer. Vernichtet Durchbruch-Trupps."},
- tesla:{name:"Tesla / EMP",key:"5",cost:120,dmg:20,rate:1.15,range:3.4,hp:500,chain:3,slow:0.38,headY:4.1,desc:"Kettenblitz + Verlangsamung gegen Boden & Luft."},
- rail: {name:"Scharfschütze",key:"6",cost:150,dmg:150,rate:0.38,range:7.2,hp:410,crit:0.25,headY:4.4,desc:"Extreme Reichweite, Krits, später Rail-Durchschlag."}
+ mg:   {name:"MG-Nest",key:"1",cost:60,dmg:8,rate:5.0,range:10.8,hp:430,air:0.35,headY:2.5,desc:"Anti-Infanterie, feuert sehr schnell. Trifft Luft nur schwach."},
+ at:   {name:"AT-Geschütz",key:"2",cost:110,dmg:85,rate:0.55,range:13.2,hp:540,ap:true,headY:2.7,desc:"Panzerbrechend: Bonus gegen gepanzerte Ziele."},
+ flak: {name:"Flak",key:"3",cost:95,dmg:31,rate:2.2,range:14.4,hp:460,airOnly:true,splash:0.9,headY:2.9,desc:"Nur Luftabwehr, Burst + Splash gegen Flieger & Zeppeline."},
+ arti: {name:"Artillerie",key:"4",cost:140,dmg:95,rate:0.4,range:18.6,minRange:5.4,hp:500,splash:1.25,headY:2.6,desc:"Indirektes AoE-Feuer. Vernichtet Durchbruch-Trupps."},
+ tesla:{name:"Tesla / EMP",key:"5",cost:120,dmg:20,rate:1.15,range:10.2,hp:500,chain:3,slow:0.38,headY:4.1,desc:"Kettenblitz + Verlangsamung gegen Boden & Luft."},
+ rail: {name:"Scharfschütze",key:"6",cost:150,dmg:150,rate:0.38,range:21.6,hp:410,crit:0.25,headY:4.4,desc:"Extreme Reichweite, Krits, später Rail-Durchschlag."}
 };
 var TOWER_ORDER=["mg","at","flak","arti","tesla","rail"];
 var TOWER_ERA_NAMES={
@@ -5001,9 +5025,9 @@ function towerDesc(type,era){return TOWER_ERA_DESC[type][era||(G?G.hq.era:1)];}
 var SKILLS=[
  {id:"double",ic:"⚔",name:"Doppellauf",desc:"+45 % Feuerrate durch zweites Geschütz."},
  {id:"shred",ic:"◆",name:"Hohlladung",desc:"Ignoriert Rüstung, +15 % Schaden (Armor-Shred)."},
- {id:"crit",ic:"◎",name:"Zielerfassungs-Laser",desc:"+0,8 Reichweite, +20 % Schaden, +15 % Krit-Chance."},
+ {id:"crit",ic:"◎",name:"Zielerfassungs-Laser",desc:"+2,4 Reichweite, +20 % Schaden, +15 % Krit-Chance."},
  {id:"split",ic:"✦",name:"Splitter / Kettenreaktion",desc:"+0,8 Splash-Radius bzw. +1 Kettenziel."},
- {id:"cool",ic:"❄",name:"Kühlung / Overdrive",desc:"+30 % Feuerrate, +0,4 Reichweite."},
+ {id:"cool",ic:"❄",name:"Kühlung / Overdrive",desc:"+30 % Feuerrate, +1,2 Reichweite."},
  {id:"heavy",ic:"⬢",name:"Schwere Munition",desc:"+55 % Schaden, −10 % Feuerrate."},
  {id:"nano",ic:"✚",name:"Nano-Reparatur-Aura",desc:"Heilt nahe Mauern & Türme laufend."},
  {id:"emp",ic:"ϟ",name:"EMP-Überladung",desc:"Treffer verlangsamen & betäuben kurz."}
@@ -5123,16 +5147,16 @@ $("scene").appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(ERAS[1].sky);
-scene.fog=new THREE.Fog(ERAS[1].fog,125,360);
-var camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.5,780);
+scene.fog=new THREE.Fog(ERAS[1].fog,240,700);
+var camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.5,1500);
 
 var hemi=new THREE.HemisphereLight(0xcfe4f2,0x5a6c42,0.78);scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffe8c0,2.6);
-sun.position.set(-56,70,36);sun.castShadow=true;
+sun.position.set(-68,88,44);sun.castShadow=true;
 sun.shadow.mapSize.set(3072,3072);
-sun.shadow.camera.left=-60;sun.shadow.camera.right=60;
-sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;
-sun.shadow.camera.near=8;sun.shadow.camera.far=220;
+sun.shadow.camera.left=-74;sun.shadow.camera.right=74;
+sun.shadow.camera.top=64;sun.shadow.camera.bottom=-64;
+sun.shadow.camera.near=8;sun.shadow.camera.far=300;
 sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 var fill=new THREE.DirectionalLight(0xbcd4e8,0.5);fill.position.set(50,30,-40);scene.add(fill);
@@ -5146,7 +5170,7 @@ var skyMat=new THREE.ShaderMaterial({
     "void main(){float h=normalize(vP).y;vec3 c=h>0.12?mix(mid,top,smoothstep(0.12,0.65,h)):mix(bot,mid,smoothstep(-0.25,0.12,h));"+
     "gl_FragColor=vec4(c,1.0);}"
 });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(470,24,14),skyMat));
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(950,24,14),skyMat));
 
 /* Canvas-Texturen */
 function makeTex(size,draw,repeat){
@@ -5185,7 +5209,7 @@ var groundTex=makeTex(256,function(g,s){
   }
   for(var j=0;j<380;j++){g.strokeStyle="rgba(120,128,96,"+rnd(0.1,0.3)+")";
     var x=rnd(0,s),y=rnd(0,s);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-3,3),y-rnd(3,7));g.stroke();}
-},46);
+},100);
 var camoTex=makeTex(128,function(g,s){
   g.fillStyle="#5a6a44";g.fillRect(0,0,s,s);
   var cols=["#435233","#6e7f52","#7a7256","#37452a"];
@@ -5347,25 +5371,28 @@ function setHpBar(grp,frac,show){
 function noise2(x,z){
   return Math.sin(x*0.16+Math.sin(z*0.11)*2.1)*Math.cos(z*0.14+Math.sin(x*0.09)*1.7);
 }
+var frontLand=false,terrainMode="center";
 function terrainH(x,z){
-  var dx=Math.max(Math.abs(x)-45.5,0),dz=Math.max(Math.abs(z)-33.5,0);
+  var dx=Math.max(Math.abs(x)-MAP_HX,0);
+  /* Front-Modus: kein Wasser im Süden (hinter der Festung) – Land bis zum Horizont.
+     Wasser bleibt nur an der nördlichen Spawn-Küste und seitlich. */
+  var dz=frontLand?Math.max(-z-MAP_HZ,0):Math.max(Math.abs(z)-MAP_HZ,0);
   var d=Math.sqrt(dx*dx+dz*dz);
   var h=-3.4*(1-Math.exp(-Math.max(d-3.2,0)/8.5));
   /* Hügel im Nordwesten, flache Küste im Südosten (wie Referenz) */
-  var hill=Math.max(0,(-x-58)/36)+Math.max(0,(-z-50)/32);
-  var hillBlend=clamp((d-14)/22,0,1);
+  var hill=Math.max(0,(-x-130)/80)+Math.max(0,(-z-114)/72);
+  var hillBlend=clamp((d-16)/28,0,1);
   h+=Math.min(hill,1.6)*8.5*hillBlend*(0.7+0.3*noise2(x*0.7,z*0.7));
   if(d>0.5&&d<14)h=Math.max(h+noise2(x,z)*0.12,-1.05);
   else if(d>=14)h+=noise2(x,z)*0.3;
   if(d<0.01)h=0;
+  if(frontLand&&z>MAP_HZ&&dx<0.01)
+    h+=Math.min((z-MAP_HZ)/70,1)*1.5*(0.6+0.4*noise2(x*0.5,z*0.5));
   return h;
 }
-var groundMat=null;
-(function buildTerrain(){
-  var SIZE=540,SEG=176;
-  var geo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);
-  geo.rotateX(-Math.PI/2);
-  var pos=geo.attributes.position,colors=new Float32Array(pos.count*3);
+var groundMat=null,groundGeo=null;
+function rebuildTerrain(){
+  var pos=groundGeo.attributes.position,colors=groundGeo.attributes.color.array;
   var cGrass=new THREE.Color(0x4c7c32),cGrass2=new THREE.Color(0x689644),
       cDry=new THREE.Color(0xa89a58),cSand=new THREE.Color(0xe2cf9e),
       cSandWet=new THREE.Color(0xc9b183),cDirt=new THREE.Color(0x9a7c54),
@@ -5383,8 +5410,14 @@ var groundMat=null;
       if(n2<0.3)tmp.lerp(cDirt,(0.3-n2)*0.9);
       if(h>2.6)tmp.lerp(cRock,clamp((h-2.6)/3.4,0,0.85));
     }
+    /* Front-Modus: Grasland hinter der Festung statt Strand/Wasser */
+    if(frontLand&&z>=MAP_HZ&&Math.abs(x)<MAP_HX){
+      tmp.copy(cGrass).lerp(cGrass2,n);
+      if(n2>0.68)tmp.lerp(cDry,(n2-0.68)*1.1);
+      if(n2<0.3)tmp.lerp(cDirt,(0.3-n2)*0.9);
+    }
     /* Spielfeld: leicht abgesetztes, gepflegtes Grün mit Sandwegen */
-    if(Math.abs(x)<45.5&&Math.abs(z)<33.5){
+    if(Math.abs(x)<MAP_HX&&Math.abs(z)<MAP_HZ){
       tmp.copy(cGrass).lerp(cGrass2,n*0.65);
       if(n2>0.78)tmp.lerp(cDry,0.22);
       if(n<0.16)tmp.lerp(cDirt,0.18);
@@ -5392,21 +5425,30 @@ var groundMat=null;
     var v=0.94+((Math.sin(x*12.9)*Math.cos(z*11.3))*0.5+0.5)*0.1;
     colors[i*3]=tmp.r*v;colors[i*3+1]=tmp.g*v;colors[i*3+2]=tmp.b*v;
   }
-  geo.setAttribute("color",new THREE.BufferAttribute(colors,3));
-  geo.computeVertexNormals();
+  pos.needsUpdate=true;
+  groundGeo.attributes.color.needsUpdate=true;
+  groundGeo.computeVertexNormals();
+}
+(function buildTerrain(){
+  var SIZE=1080,SEG=240;
+  groundGeo=new THREE.PlaneGeometry(SIZE,SIZE,SEG,SEG);
+  groundGeo.rotateX(-Math.PI/2);
+  groundGeo.setAttribute("color",new THREE.BufferAttribute(
+    new Float32Array(groundGeo.attributes.position.count*3),3));
+  rebuildTerrain();
   groundMat=new THREE.MeshStandardMaterial({map:groundTex,
     vertexColors:true,roughness:0.96,metalness:0});
-  var ground=new THREE.Mesh(geo,groundMat);
+  var ground=new THREE.Mesh(groundGeo,groundMat);
   ground.receiveShadow=true;scene.add(ground);
 })();
 
 /* Wasser mit animierten Wellen + Schaum an der Küste */
 var waterUniforms={
-  uTime:{value:0},uDeep:{value:new THREE.Color(0x1d5f7c)},
+  uTime:{value:0},uFront:{value:0},uDeep:{value:new THREE.Color(0x1d5f7c)},
   uShallow:{value:new THREE.Color(0x3f9db8)},uSun:{value:new THREE.Color(0xfff2d8)}
 };
 (function buildWater(){
-  var geo=new THREE.PlaneGeometry(820,820,72,72);geo.rotateX(-Math.PI/2);
+  var geo=new THREE.PlaneGeometry(1550,1550,72,72);geo.rotateX(-Math.PI/2);
   var mat=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,fog:false,uniforms:waterUniforms,
     vertexShader:
@@ -5416,11 +5458,13 @@ var waterUniforms={
       "p.y+=w;vWave=w;vec4 wp=modelMatrix*vec4(p,1.0);vW=wp.xyz;"+
       "gl_Position=projectionMatrix*viewMatrix*wp;}",
     fragmentShader:
-      "uniform float uTime;uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSun;"+
+      "uniform float uTime;uniform float uFront;uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSun;"+
       "varying vec3 vW;varying float vWave;"+
       "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
       "void main(){"+
-      "float dx=max(abs(vW.x)-45.5,0.0);float dz=max(abs(vW.z)-33.5,0.0);"+
+      "float dx=max(abs(vW.x)-"+MAP_HX.toFixed(1)+",0.0);"+
+      "float dzN=max(-vW.z-"+MAP_HZ.toFixed(1)+",0.0);float dzS=max(vW.z-"+MAP_HZ.toFixed(1)+",0.0);"+
+      "float dz=mix(max(dzN,dzS),dzN,uFront);"+
       "float shore=sqrt(dx*dx+dz*dz);"+
       "vec3 col=mix(uShallow,uDeep,clamp(shore/26.0,0.0,1.0));"+
       "float sparkle=hash(floor(vW.xz*2.6)+floor(uTime*2.2));"+
@@ -5437,9 +5481,35 @@ var waterUniforms={
 
 /* Bäume, Felsen, Grasbüschel */
 var decorGroup=new THREE.Group();scene.add(decorGroup);
+var tuftMesh=null,tuftData=[];
+function layoutTufts(){
+  if(!tuftMesh)return;
+  var dummy=new THREE.Object3D();
+  tuftData.forEach(function(t,i){
+    dummy.position.set(t.x,Math.max(terrainH(t.x,t.z),-0.2)+0.2,t.z);
+    dummy.rotation.y=t.rot;dummy.scale.set(t.sc,t.scY,t.sc);
+    dummy.updateMatrix();tuftMesh.setMatrixAt(i,dummy.matrix);
+  });
+  tuftMesh.instanceMatrix.needsUpdate=true;
+}
+function setTerrainMode(mode){
+  if(terrainMode===mode)return;
+  terrainMode=mode;frontLand=(mode==="front");
+  waterUniforms.uFront.value=frontLand?1:0;
+  rebuildTerrain();
+  decorGroup.children.forEach(function(o){
+    if(o.userData&&o.userData.ground)
+      o.position.y=terrainH(o.userData.ground.x,o.userData.ground.z)+o.userData.ground.dy;
+  });
+  layoutTufts();
+  ships.forEach(function(sh){
+    sh.g.visible=terrainH(sh.g.position.x,sh.g.position.z)<-0.9;
+  });
+}
 function makeTree(x,z,s,pine){
   var g=new THREE.Group(),h=terrainH(x,z);
   g.position.set(x,h-0.08,z);g.rotation.y=rnd(0,6.28);
+  g.userData.ground={x:x,z:z,dy:-0.08};
   cyl(g,0.13*s,0.2*s,1.5*s,0,0.75*s,0,MAT(0x6a4e32,0.95,0),7);
   if(pine){
     var greens=[0x3f6034,0x4a6c3a,0x38542e];
@@ -5455,19 +5525,20 @@ function makeTree(x,z,s,pine){
 }
 (function scatterDecor(){
   var placed=0,tries=0;
-  while(placed<210&&tries<2200){
+  while(placed<300&&tries<3800){
     tries++;
-    var a=rnd(0,6.283),r=rnd(49,122);
+    var a=rnd(0,6.283),r=rnd(108,272);
     var x=Math.cos(a)*r*1.18,z=Math.sin(a)*r*0.82;
     var h=terrainH(x,z);
     if(h<-0.42||h>7.5)continue;
-    if(Math.abs(x)<48&&Math.abs(z)<36)continue;
+    if(Math.abs(x)<MAP_HX+3&&Math.abs(z)<MAP_HZ+3)continue;
     makeTree(x,z,rnd(0.85,1.65),Math.random()<0.55||h>1.6);
     placed++;
   }
   /* Palme am Strand (Referenz-Bild) */
-  [[49.5,18],[51,11],[-10,37.5],[24,36.8]].forEach(function(p){
+  [[108,40],[110,25],[-22,82],[53,81]].forEach(function(p){
     var g=new THREE.Group();g.position.set(p[0],terrainH(p[0],p[1]),p[1]);
+    g.userData.ground={x:p[0],z:p[1],dy:0};
     var trunk=cyl(g,0.11,0.17,3.4,0.35,1.7,0,MAT(0x8a6f4c,0.95,0),7);
     trunk.rotation.z=-0.2;
     for(var i=0;i<7;i++){
@@ -5477,32 +5548,30 @@ function makeTree(x,z,s,pine){
     }
     decorGroup.add(g);
   });
-  for(var i=0;i<46;i++){
-    var a2=rnd(0,6.283),r2=rnd(47,112);
+  for(var i=0;i<76;i++){
+    var a2=rnd(0,6.283),r2=rnd(104,250);
     var x2=Math.cos(a2)*r2*1.18,z2=Math.sin(a2)*r2*0.82,h2=terrainH(x2,z2);
     if(h2<-1.1)continue;
     var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.4,1.5),0),
       MAT(Math.random()<0.5?0x8d8a80:0x7c786c,0.95,0,{flat:true}));
     rock.position.set(x2,h2+0.12,z2);
+    rock.userData.ground={x:x2,z:z2,dy:0.12};
     rock.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
     rock.scale.y=0.68;rock.castShadow=true;rock.receiveShadow=true;
     decorGroup.add(rock);
   }
   /* Grasbüschel + Blumen auf dem Spielfeld-Rand */
   var tuftGeo=new THREE.ConeGeometry(0.17,0.5,5);
-  var tufts=new THREE.InstancedMesh(tuftGeo,MAT(0x6d9a48,0.95,0,{flat:true}),460);
-  var dummy=new THREE.Object3D();
-  for(var t=0;t<460;t++){
-    var tx=rnd(-57,57),tz=rnd(-43,43);
-    if(Math.abs(tx)<44&&Math.abs(tz)<32&&(Math.random()<0.72)){tx+=Math.sign(tx||1)*rnd(5,13);}
-    dummy.position.set(tx,Math.max(terrainH(tx,tz),-0.2)+0.2,tz);
-    dummy.rotation.y=rnd(0,6.28);
-    var sc=rnd(0.55,1.15);dummy.scale.set(sc,sc*rnd(0.8,1.5),sc);
-    dummy.updateMatrix();tufts.setMatrixAt(t,dummy.matrix);
+  tuftMesh=new THREE.InstancedMesh(tuftGeo,MAT(0x6d9a48,0.95,0,{flat:true}),1200);
+  for(var t=0;t<1200;t++){
+    var tx=rnd(-128,128),tz=rnd(-97,97);
+    if(Math.abs(tx)<98&&Math.abs(tz)<72&&(Math.random()<0.72)){tx+=Math.sign(tx||1)*rnd(6,16);}
+    var sc=rnd(0.55,1.15);
+    tuftData.push({x:tx,z:tz,rot:rnd(0,6.28),sc:sc,scY:sc*rnd(0.8,1.5)});
   }
-  tufts.instanceMatrix.needsUpdate=true;decorGroup.add(tufts);
+  layoutTufts();decorGroup.add(tuftMesh);
   /* Ferne Berge im Nebel */
-  [[-138,-112,44,38],[-82,-138,54,46],[-168,-42,40,30],[42,-148,58,42],[132,-118,46,34]].forEach(function(m){
+  [[-298,-242,68,58],[-176,-298,84,70],[-362,-90,64,48],[90,-318,90,66],[286,-254,74,54]].forEach(function(m){
     var mt=cone(decorGroup,m[2],m[3],m[0],m[3]/2-3,m[1],MAT(0x71806e,1,0,{flat:true}),7);
     mt.castShadow=false;
     var cap=cone(decorGroup,m[2]*0.34,m[3]*0.32,m[0],m[3]-3-m[3]*0.14,m[1],MAT(0xeef2f0,0.9,0,{flat:true}),7);
@@ -5545,13 +5614,13 @@ function makeShip(x,z,ry,sailColor,scale){
   ships.push({g:g,phase:rnd(0,6.28),speed:rnd(0.14,0.3),dir:ry,baseY:-1.15});
   return g;
 }
-makeShip(70,20,-0.5,0xf0e8d8,1.05);
-makeShip(84,-8,-0.85,0xe4dcc8,1.25);
-makeShip(62,46,-0.25,0xdfe8ee,0.85);
-makeShip(-18,60,2.7,0xf0e8d8,0.95);
-makeShip(98,32,-0.65,0xcfdcea,1.4);
+makeShip(154,44,-0.5,0xf0e8d8,1.05);
+makeShip(186,-18,-0.85,0xe4dcc8,1.25);
+makeShip(140,104,-0.25,0xdfe8ee,0.85);
+makeShip(-39,134,2.7,0xf0e8d8,0.95);
+makeShip(217,71,-0.65,0xcfdcea,1.4);
 /* Holzstege an der Ostküste */
-[[52,8],[52,-11]].forEach(function(p){
+[[114,18],[114,-25]].forEach(function(p){
   var g=new THREE.Group();g.position.set(p[0],-0.55,p[1]);
   box(g,11,0.22,2.4,0,0.55,0,woodMat());
   for(var i=0;i<6;i++)for(var j=-1;j<=1;j+=2)
@@ -5568,8 +5637,8 @@ var clouds=[];
   for(var i=0;i<16;i++){
     var sp=new THREE.Sprite(cm.clone());
     sp.material.opacity=rnd(0.28,0.55);
-    sp.position.set(rnd(-200,200),rnd(58,96),rnd(-170,80));
-    sp.scale.set(rnd(34,72),rnd(10,18),1);
+    sp.position.set(rnd(-440,440),rnd(95,150),rnd(-375,180));
+    sp.scale.set(rnd(48,96),rnd(13,24),1);
     scene.add(sp);clouds.push(sp);
   }
 })();
@@ -6817,10 +6886,11 @@ function newGame(mode,keepMenu){
     while(worldGroup.children.length)removeGroup(worldGroup.children[0]);
   }
   flags=flags.filter(function(f){var o=f.mesh;while(o.parent)o=o.parent;return o===scene;});
-  var hqCell=mode==="center"?{cx:21,cy:15}:{cx:21,cy:27};
+  var hqCell=mode==="center"?{cx:COLS/2-1,cy:ROWS/2-1}:{cx:COLS/2-1,cy:ROWS-3};
   G={
-    mode:mode,time:0,credits:700,wave:0,waveActive:false,spawnQueue:[],spawnTimer:0,
-    towers:[],walls:[],enemies:[],projectiles:[],beams:[],decals:[],floaters:[],
+    mode:mode,time:0,credits:1250,wave:0,waveActive:false,spawnQueue:[],spawnTimer:0,
+    towers:[],walls:[],enemies:[],projectiles:[],beams:[],decals:[],floaters:[],transports:[],
+    economy:{buildings:[]},
     occ:{},flow:null,build:null,sel:null,hover:null,
     paused:!!keepMenu,speed:1,over:false,kills:0,earned:0,shake:0,eraFlash:0,
     previewCache:{},
@@ -6828,6 +6898,7 @@ function newGame(mode,keepMenu){
         hp:ERAS[1].hqHp,maxHp:ERAS[1].hqHp,invested:0,flash:0}
   };
   for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)G.occ[key(hqCell.cx+dx,hqCell.cy+dy)]=G.hq;
+  setTerrainMode(mode);
   rebuildHQMesh();
   if(!keepMenu){save.games++;persist();}
   computeFlow();applyEraTheme();updateHUD();renderShop();renderInspector();updateWaveUI();
@@ -6955,7 +7026,7 @@ function wavePreviewText(w){
 function startWave(){
   if(!G||G.over||menuOpen)return;
   audio();
-  var early=G.waveActive||G.spawnQueue.length>0||G.enemies.length>0;
+  var early=G.waveActive||G.spawnQueue.length>0||G.enemies.length>0||G.transports.length>0;
   G.wave++;
   var comp=ensurePreview(G.wave);delete G.previewCache[G.hq.era+"-"+G.wave];
   G.spawnQueue=G.spawnQueue.concat(comp);
@@ -6965,6 +7036,7 @@ function startWave(){
     G.credits+=bonus;G.earned+=bonus;
     toast("⚡ Welle "+G.wave+" früh gerufen: +"+bonus+" Credits Bonus");
   }
+  toast(DELIVERY_MSG[G.hq.era]);
   if(G.wave%10===0){
     showBanner("⚠ BOSS-WELLE "+G.wave+": "+ENEMIES[ERA_BOSSES[G.hq.era]].name+" ⚠");
     sfx("alarm");
@@ -6981,27 +7053,44 @@ function endWave(){
   sfx("level");
   updateHUD();updateWaveUI();renderShop();
 }
-function spawnPoint(){
+function spawnPoint(out){
+  out=out||1.4;
   if(G.mode==="front"){
     /* Festung unten (Süden), Angriff von oben (Norden) */
     var flank=G.wave>=6&&Math.random()<0.16;
-    if(flank)return{x:Math.random()<0.5?-1.4:COLS+0.4,y:rnd(2,ROWS*0.45)};
-    return{x:rnd(1.5,COLS-1.5),y:-1.4};
+    if(flank)return{x:Math.random()<0.5?-out:COLS-1+out,y:rnd(2,ROWS*0.45)};
+    return{x:rnd(1.5,COLS-1.5),y:-out};
   }
   var side=Math.floor(Math.random()*4);
-  if(side===0)return{x:rnd(1,COLS-1),y:-1.4};
-  if(side===1)return{x:rnd(1,COLS-1),y:ROWS+0.4};
-  if(side===2)return{x:-1.4,y:rnd(1,ROWS-1)};
-  return{x:COLS+0.4,y:rnd(1,ROWS-1)};
+  if(side===0)return{x:rnd(1,COLS-1),y:-out};
+  if(side===1)return{x:rnd(1,COLS-1),y:ROWS-1+out};
+  if(side===2)return{x:-out,y:rnd(1,ROWS-1)};
+  return{x:COLS-1+out,y:rnd(1,ROWS-1)};
+}
+/* Landepunkt an der Küste + Anmarsch-Richtung (inward) für Transporte */
+function landingPoint(){
+  if(G.mode==="front"){
+    if(G.wave>=6&&Math.random()<0.16){
+      var west=Math.random()<0.5;
+      return{x:west?0.7:COLS-0.7,y:rnd(3,ROWS*0.45),ix:west?1:-1,iy:0};
+    }
+    return{x:rnd(5,COLS-5),y:0.7,ix:0,iy:1};
+  }
+  var side=Math.floor(Math.random()*4);
+  if(side===0)return{x:rnd(5,COLS-5),y:0.7,ix:0,iy:1};
+  if(side===1)return{x:rnd(5,COLS-5),y:ROWS-0.7,ix:0,iy:-1};
+  if(side===2)return{x:0.7,y:rnd(5,ROWS-5),ix:1,iy:0};
+  return{x:COLS-0.7,y:rnd(5,ROWS-5),ix:-1,iy:0};
 }
 function spawnEnemy(type,at){
   var def=ENEMIES[type],scale=hpScale(Math.max(G.wave,1));
-  var pos=at||spawnPoint();
+  /* Lufteinheiten fliegen sichtbar von weit draussen ein */
+  var pos=at||spawnPoint(def.air?clamp(def.speed*3,2.5,9):1.4);
   var hpMul=def.boss?Math.sqrt(scale):scale;
   var e={
     id:nextId++,type:type,def:def,x:pos.x,y:pos.y,
     hp:def.hp*hpMul,maxHp:def.hp*hpMul,
-    speed:def.speed*1.32*(1+Math.min(G.wave*0.004,0.3)),
+    speed:def.speed*1.5*(1+Math.min(G.wave*0.004,0.3)),
     dmg:def.dmg*0.82*(1+(G.wave-1)*0.04),
     reward:Math.round(def.reward*1.3*(1+G.wave*0.035)),
     xp:def.xp,angle:Math.atan2(G.hq.y-pos.y,G.hq.x-pos.x),cool:rnd(0.2,0.8),
@@ -7026,6 +7115,248 @@ function spawnEnemy(type,at){
   worldGroup.add(e.mesh);
   G.enemies.push(e);
   return e;
+}
+
+/* ================================================================
+   TRANSPORT · Gegner werden zeitaltergerecht angeliefert:
+   1 Mittelalter: Landungsboote legen an der Küste an, Truppen steigen aus
+   2 Schwarzpulver: Galeonen segeln an die Küste und laden aus
+   3 Moderne: Landungsboote (LCM) + Transportflugzeuge mit Fallschirmjägern
+   4 Near-Future: Dropships schweben ein und setzen Truppen ab
+   5 Nano: Trägerschiffe schweben ein, Truppen sinken im Schwarm herab
+   Zeppeline lassen weiterhin Fallschirmjäger ab (siehe updateEnemies).
+   ================================================================ */
+var TRANSPORT_CAP=[0,6,8,7,8,10];
+var DELIVERY_MSG=[null,
+  "⚓ Landungsboote nähern sich der Küste!",
+  "⛵ Galeonen laufen die Küste an!",
+  "🛬 Landungsboote und Transportflugzeuge im Anflug!",
+  "🛸 Dropships im Anflug!",
+  "◈ Nano-Trägerschiffe nähern sich!"];
+function buildTransportMesh(kind,era){
+  var g=new THREE.Group(),m=eraMats(era),wood=MAT(0x6e4e30,0.88,0,{map:woodTex}),
+      darkWood=MAT(0x4e3820,0.92,0,{map:woodTex}),sailM=MAT(0xf0e6ce,0.92,0);
+  if(kind==="boat"){
+    box(g,5.4,1.05,2.3,0,0.55,0,wood);
+    var bow=cone(g,1.16,2.2,3.6,0.55,0,wood,4);bow.rotation.z=-Math.PI/2;bow.rotation.y=Math.PI/4;
+    box(g,5.6,0.28,2.55,0,1.18,0,darkWood);
+    cyl(g,0.09,0.12,4.4,-0.4,3.2,0,darkWood,7);
+    box(g,0.09,2.3,2.7,-0.15,3.7,0,sailM);
+    box(g,0.1,0.55,2.7,-0.14,3.7,0,ENEMY_MATS.red);
+    var ramp=box(g,1.9,0.14,1.7,3.9,0.42,0,darkWood);ramp.rotation.z=-0.42;
+    for(var i=0;i<4;i++)for(var sd=-1;sd<=1;sd+=2){
+      var oar=box(g,0.09,0.09,1.7,-1.8+i*1.15,0.75,sd*1.75,darkWood);
+      oar.rotation.x=sd*0.5;
+      var sh=cyl(g,0.34,0.34,0.09,-1.8+i*1.15,1.35,sd*1.3,i%2?ENEMY_MATS.red:m.banner,10);
+      sh.rotation.x=Math.PI/2;
+    }
+    box(g,1.2,0.8,1.8,-2.5,1.5,0,wood);
+  }else if(kind==="galleon"){
+    box(g,7.8,1.9,3.0,0,0.95,0,wood);
+    var bow2=cone(g,1.5,3.0,5.2,0.95,0,wood,4);bow2.rotation.z=-Math.PI/2;bow2.rotation.y=Math.PI/4;
+    box(g,8.1,0.32,3.3,0,2.0,0,darkWood);
+    box(g,2.0,1.7,2.7,-3.4,2.9,0,wood);
+    box(g,2.3,0.24,3.0,-3.4,3.85,0,darkWood);
+    [[1.8,7.6,3.9],[-1.2,8.6,4.4]].forEach(function(mst){
+      cyl(g,0.1,0.14,mst[1],mst[0],2+mst[1]/2,0,darkWood,7);
+      for(var s2=0;s2<2;s2++){
+        var sw=mst[2]*(s2?0.76:1),sh2=mst[1]*0.28;
+        box(g,0.09,sh2,sw,mst[0]+0.3,2+mst[1]-sh2/2-0.4-s2*(sh2+0.45),0,sailM);
+      }
+    });
+    for(var c=0;c<4;c++)for(var sd2=-1;sd2<=1;sd2+=2){
+      var gun=barrel(g,0.9,0.11,-2.4+c*1.7,1.35,sd2*1.65,ENEMY_MATS.dark,0);
+      gun.rotation.x=Math.PI/2;
+    }
+    var ramp2=box(g,2.2,0.14,2.0,5.6,0.6,0,darkWood);ramp2.rotation.z=-0.4;
+    sph(g,0.22,-4.5,3.4,0,MAT(0xffb35c,0.4,0,{emissive:0xff8a2e,ei:1.2}),8,6);
+  }else if(kind==="lcm"){
+    var steel=MAT(0x4d5c3a,0.62,0.35);
+    box(g,6.2,1.35,3.0,0,0.68,0,steel);
+    box(g,6.5,0.3,3.25,0,1.45,0,MAT(0x37452a,0.7,0.3));
+    var ramp3=box(g,2.3,0.16,2.5,4.1,0.55,0,steel);ramp3.rotation.z=-0.38;
+    box(g,1.5,1.15,2.2,-2.4,2.0,0,steel);
+    box(g,1.2,0.5,1.9,-2.4,2.55,0,ENEMY_MATS.glass);
+    cyl(g,0.14,0.14,1.1,-3.2,2.2,0.9,ENEMY_MATS.dark,7);
+    cyl(g,0.14,0.14,1.1,-3.2,2.2,-0.9,ENEMY_MATS.dark,7);
+    box(g,3.6,0.5,0.12,0.4,1.15,1.56,MAT(0xe8e4da,0.7,0.1));
+    box(g,3.6,0.5,0.12,0.4,1.15,-1.56,MAT(0xe8e4da,0.7,0.1));
+  }else if(kind==="plane"){
+    var fus=cyl(g,0.88,0.7,7.6,0,0,0,MAT(0x5a6a4c,0.55,0.35),12);
+    fus.rotation.z=Math.PI/2;
+    sph(g,0.88,3.8,0,0,MAT(0x5a6a4c,0.55,0.35),12,9);
+    box(g,1.1,0.55,1.3,3.1,0.55,0,ENEMY_MATS.glass);
+    box(g,1.7,0.18,10.5,0.4,0.72,0,MAT(0x4d5c3a,0.6,0.35));
+    box(g,1.1,0.15,4.4,-3.7,0.75,0,MAT(0x4d5c3a,0.6,0.35));
+    box(g,1.2,1.7,0.15,-3.8,1.15,0,MAT(0x4d5c3a,0.6,0.35));
+    g.userData.props=[];
+    [-3.4,-1.5,1.5,3.4].forEach(function(z){
+      var eng=cyl(g,0.34,0.38,1.7,1.15,0.55,z,ENEMY_MATS.dark,9);
+      eng.rotation.z=Math.PI/2;
+      var prop=new THREE.Group();prop.position.set(2.05,0.55,z);g.add(prop);
+      box(prop,0.07,1.9,0.2,0,0,0,ENEMY_MATS.dark);
+      box(prop,0.07,0.2,1.9,0,0,0,ENEMY_MATS.dark);
+      g.userData.props.push(prop);
+    });
+    box(g,1.6,0.14,1.5,-3.6,-0.85,0,ENEMY_MATS.dark);
+  }else if(kind==="dropship"){
+    box(g,5.4,1.7,2.9,0,0,0,m.hull);
+    box(g,1.8,1.0,2.2,3.2,-0.15,0,m.hull2);
+    box(g,1.2,0.62,1.8,3.5,0.45,0,ENEMY_MATS.glass);
+    box(g,4.6,0.22,3.15,0,0.95,0,m.hull2);
+    box(g,3.8,0.16,0.3,0,-0.55,1.5,m.glow);
+    box(g,3.8,0.16,0.3,0,-0.55,-1.5,m.glow);
+    g.userData.props=[];
+    [-2.6,2.6].forEach(function(z){
+      box(g,2.6,0.5,0.7,0,0.75,z*0.72,m.hull2);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,0.13,8,22),m.hull2);
+      ring.position.set(0,1.15,z);ring.rotation.x=Math.PI/2;ring.castShadow=true;g.add(ring);
+      var rotor=new THREE.Group();rotor.position.set(0,1.15,z);g.add(rotor);
+      box(rotor,2.3,0.06,0.3,0,0,0,ENEMY_MATS.dark);
+      box(rotor,0.3,0.06,2.3,0,0,0,ENEMY_MATS.dark);
+      g.userData.props.push(rotor);
+    });
+    var ramp4=box(g,2.0,0.14,2.0,-3.4,-0.75,0,m.hull2);ramp4.rotation.z=0.45;
+  }else{ /* nano carrier */
+    box(g,6.8,1.5,3.4,0,0,0,m.hull);
+    box(g,2.2,0.9,2.4,3.9,-0.1,0,m.hull2);
+    box(g,5.6,0.2,3.7,0,0.85,0,m.hull2);
+    sph(g,0.62,0.6,1.45,0,m.glow,14,10);
+    var ring2=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.09,8,36),
+      MAT(0xc89aff,0.3,0.2,{emissive:0x9a5ae0,ei:1.1}));
+    ring2.position.set(0,0.4,0);ring2.rotation.x=Math.PI/2;g.add(ring2);
+    g.userData.ring=ring2;
+    var orb=new THREE.Group();orb.position.set(0.6,1.45,0);g.add(orb);
+    for(var o=0;o<5;o++){
+      var a=o/5*6.28;
+      sph(orb,0.2,Math.cos(a)*1.5,Math.sin(a*2)*0.25,Math.sin(a)*1.5,m.glow,8,6);
+    }
+    g.userData.orbiters=orb;
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(1.7,24),
+      new THREE.MeshBasicMaterial({color:0xc89aff,transparent:true,opacity:0.35,
+        side:THREE.DoubleSide,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2;disc.position.y=-0.85;g.add(disc);
+  }
+  return g;
+}
+function launchTransport(cargo){
+  var era=G.hq.era,land=landingPoint();
+  var infantryOnly=cargo.every(function(t){return ENEMIES[t].r<=0.36&&!ENEMIES[t].carrier;});
+  var kind=era===1?"boat":era===2?"galleon":era===3?(infantryOnly&&Math.random()<0.55?"plane":"lcm")
+    :era===4?"dropship":"nanocarrier";
+  var boss=cargo.length===1&&ENEMIES[cargo[0]].boss;
+  var t={kind:kind,era:era,cargo:cargo,land:land,state:"in",unloadT:0.4,
+    phase:rnd(0,6.28),angle:Math.atan2(land.iy,land.ix),alt:0,targetAlt:0,speed:3.4};
+  if(kind==="plane"){
+    var drop={x:clamp(land.x+land.ix*3.5,2,COLS-2),y:clamp(land.y+land.iy*3.5,2,ROWS-2)};
+    t.drop=drop;
+    /* Quer zur Front fliegen und ueber der Drop-Zone abwerfen */
+    var hx=land.iy!==0?1:0,hy=land.ix!==0?1:0;
+    if(G.mode!=="front"&&land.iy!==0){hx=land.iy;}
+    t.x=drop.x-hx*26-land.ix*4;t.y=drop.y-hy*26-land.iy*4;
+    t.exitX=drop.x+hx*30;t.exitY=drop.y+hy*30;
+    t.angle=Math.atan2(t.exitY-t.y,t.exitX-t.x);
+    t.alt=t.targetAlt=11;t.speed=11.5;t.state="fly";
+  }else if(kind==="dropship"||kind==="nanocarrier"){
+    t.stopX=land.x+land.ix*1.6;t.stopY=land.y+land.iy*1.6;
+    t.x=land.x-land.ix*17;t.y=land.y-land.iy*17;
+    t.exitX=t.x;t.exitY=t.y;
+    t.alt=kind==="dropship"?9.5:8;t.targetAlt=t.alt;
+    t.hoverAlt=kind==="dropship"?3.4:5.6;
+    t.speed=kind==="dropship"?7.5:6;
+  }else{
+    t.stopX=land.x-land.ix*2.0;t.stopY=land.y-land.iy*2.0;
+    t.x=land.x-land.ix*15.5;t.y=land.y-land.iy*15.5;
+    t.exitX=t.x;t.exitY=t.y;
+    t.alt=t.targetAlt=-1.05;
+    t.speed=kind==="galleon"?3.1:kind==="lcm"?4.4:3.6;
+  }
+  t.mesh=buildTransportMesh(kind,era);
+  if(boss)t.mesh.scale.setScalar(1.45);
+  t.mesh.position.set(wx(t.x),t.alt,wz(t.y));
+  t.mesh.rotation.y=-t.angle;
+  worldGroup.add(t.mesh);
+  G.transports.push(t);
+  return t;
+}
+function unloadOne(t){
+  var type=t.cargo.shift(),land=t.land;
+  var px=-land.iy,pz=land.ix,spread=rnd(-0.8,0.8);
+  var e;
+  if(t.kind==="plane"){
+    e=spawnEnemy(type,{x:t.x+rnd(-0.4,0.4),y:t.y+rnd(-0.4,0.4)});
+    e.parachute=1.7;
+  }else if(t.kind==="dropship"||t.kind==="nanocarrier"){
+    e=spawnEnemy(type,{x:land.x+land.ix*1.6+px*spread,y:land.y+land.iy*1.6+pz*spread});
+    e.parachute=t.kind==="dropship"?0.75:1.0;
+    burst3(wx(e.x),t.alt-0.6,wz(e.y),ERAS[t.era].trim,6,2.2,0.5);
+  }else{
+    e=spawnEnemy(type,{x:land.x+px*spread,y:land.y+pz*spread});
+    burst3(wx(land.x),0.5,wz(land.y),0xd8ecf2,7,2.4,0.5);
+    smoke3(wx(land.x),0.6,wz(land.y),2,false,0.5);
+  }
+  return e;
+}
+function updateTransports(dt){
+  for(var i=G.transports.length-1;i>=0;i--){
+    var t=G.transports[i];
+    var props=t.mesh.userData.props;
+    if(props)props.forEach(function(pr){
+      if(t.kind==="plane")pr.rotation.x+=dt*36;else pr.rotation.y+=dt*26;
+    });
+    if(t.mesh.userData.orbiters)t.mesh.userData.orbiters.rotation.y+=dt*2.2;
+    if(t.mesh.userData.ring)t.mesh.userData.ring.rotation.z+=dt*0.8;
+    if(t.state==="in"){
+      var dx=t.stopX-t.x,dy=t.stopY-t.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<0.35){
+        t.state="unload";t.unloadT=0.35;
+        if(t.hoverAlt)t.targetAlt=t.hoverAlt;
+      }else{
+        t.x+=dx/d*t.speed*dt;t.y+=dy/d*t.speed*dt;
+        t.angle=Math.atan2(dy,dx);
+        if((t.kind==="boat"||t.kind==="galleon"||t.kind==="lcm")&&Math.random()<dt*7)
+          smoke3(wx(t.x)-Math.cos(t.angle)*2.6,-0.7,wz(t.y)-Math.sin(t.angle)*2.6,1,false,0.35);
+      }
+    }else if(t.state==="fly"){
+      var fx=t.exitX-t.x,fy=t.exitY-t.y,fd=Math.sqrt(fx*fx+fy*fy)||1;
+      t.x+=fx/fd*t.speed*dt;t.y+=fy/fd*t.speed*dt;
+      var dd=dist2(t,t.drop);
+      t.unloadT-=dt;
+      if(t.cargo.length&&dd<7&&t.unloadT<=0){unloadOne(t);t.unloadT=0.32;}
+      if(fd<2||(t.x<-16||t.x>COLS+15||t.y<-16||t.y>ROWS+15)){
+        while(t.cargo.length)unloadOne(t);
+        removeGroup(t.mesh);G.transports.splice(i,1);continue;
+      }
+    }else if(t.state==="unload"){
+      if(Math.abs(t.alt-t.targetAlt)>0.25){
+        /* erst absinken/hover, dann ausladen */
+      }else{
+        t.unloadT-=dt;
+        if(t.unloadT<=0&&t.cargo.length){
+          unloadOne(t);
+          t.unloadT=t.kind==="galleon"?0.5:0.42;
+        }
+        if(!t.cargo.length){
+          t.state="out";
+          if(t.kind==="dropship")t.targetAlt=9.5;
+          if(t.kind==="nanocarrier")t.targetAlt=8;
+        }
+      }
+    }else if(t.state==="out"){
+      var ox=t.exitX-t.x,oy=t.exitY-t.y,od=Math.sqrt(ox*ox+oy*oy);
+      if(od<1.2){removeGroup(t.mesh);G.transports.splice(i,1);continue;}
+      t.x+=ox/od*t.speed*1.15*dt;t.y+=oy/od*t.speed*1.15*dt;
+      var want=Math.atan2(oy,ox);
+      var diff=((want-t.angle+Math.PI*3)%(Math.PI*2))-Math.PI;
+      t.angle+=diff*Math.min(1,dt*2.2);
+    }
+    t.alt+=(t.targetAlt-t.alt)*Math.min(1,dt*1.8);
+    var bob=(t.kind==="boat"||t.kind==="galleon"||t.kind==="lcm")
+      ?Math.sin(G.time*1.35+t.phase)*0.09
+      :Math.sin(G.time*1.7+t.phase)*0.14;
+    t.mesh.position.set(wx(t.x),t.alt+bob,wz(t.y));
+    t.mesh.rotation.y=-t.angle;
+  }
 }
 function enemyAltitude(e){
   if(e.parachute>0)return clamp(e.parachute/1.6,0,1)*(e.def.alt||8);
@@ -7116,7 +7447,7 @@ function towerStats(t){
   return{
     dmg:def.dmg*ERA_DMG[t.era]*lvlMul*t.dmgMul,
     rate:def.rate*t.rateMul*(1+(t.era-1)*0.12),
-    range:def.range+t.rangeAdd+(t.era-1)*0.18,
+    range:def.range+t.rangeAdd+(t.era-1)*0.54,
     airOnly:!!def.airOnly&&t.era>=3,
     splash:(def.splash||0)+t.splashAdd,
     chain:(def.chain||0)+t.chainAdd,
@@ -7157,9 +7488,9 @@ function applySkill(t,skill){
   t.skills.push(skill.id);
   if(skill.id==="double")t.rateMul*=1.45;
   else if(skill.id==="shred"){t.shred=true;t.dmgMul*=1.15;}
-  else if(skill.id==="crit"){t.rangeAdd+=0.8;t.dmgMul*=1.2;t.critAdd+=0.15;}
+  else if(skill.id==="crit"){t.rangeAdd+=2.4;t.dmgMul*=1.2;t.critAdd+=0.15;}
   else if(skill.id==="split"){t.splashAdd+=0.8;t.chainAdd+=1;}
-  else if(skill.id==="cool"){t.rateMul*=1.3;t.rangeAdd+=0.4;}
+  else if(skill.id==="cool"){t.rateMul*=1.3;t.rangeAdd+=1.2;}
   else if(skill.id==="heavy"){t.dmgMul*=1.55;t.rateMul*=0.9;}
   else if(skill.id==="nano")t.nanoAura=true;
   else if(skill.id==="emp")t.empHit=true;
@@ -7470,7 +7801,7 @@ function enemyShoot(e,target){
 }
 function update(dt){
   G.time+=dt;
-  G.credits+=ERAS[G.hq.era].income*dt;
+  G.credits+=economyIncome()*dt;
   G.shake=Math.max(0,G.shake-dt*2.6);
   G.eraFlash=Math.max(0,G.eraFlash-dt*0.7);
   if(G.hq.era===5){
@@ -7480,11 +7811,25 @@ function update(dt){
   if(G.spawnQueue.length){
     G.spawnTimer-=dt;
     if(G.spawnTimer<=0){
-      var type=G.spawnQueue.shift();
-      spawnEnemy(type);
-      G.spawnTimer=ENEMIES[type].boss?1.4:(type==="drone"||type==="soldier"?0.34:0.62);
+      var head=G.spawnQueue[0];
+      if(ENEMIES[head].air){
+        /* Flieger/Zeppeline/Träger kommen selbst angeflogen */
+        spawnEnemy(G.spawnQueue.shift());
+        G.spawnTimer=0.55;
+      }else if(G.transports.length>=7){
+        G.spawnTimer=0.4;
+      }else{
+        var cap=TRANSPORT_CAP[G.hq.era],cargo=[];
+        while(G.spawnQueue.length&&cargo.length<cap&&!ENEMIES[G.spawnQueue[0]].air){
+          cargo.push(G.spawnQueue.shift());
+          if(ENEMIES[cargo[cargo.length-1]].boss)break;
+        }
+        launchTransport(cargo);
+        G.spawnTimer=2.3;
+      }
     }
   }
+  updateTransports(dt);
   updateEnemies(dt);
   updateTowers(dt);
   updateProjectiles(dt);
@@ -7530,7 +7875,7 @@ function update(dt){
     if(d.life<=0)removeGroup(d.grp);
     return d.life>0;
   });
-  if(G.waveActive&&!G.spawnQueue.length&&!G.enemies.length&&!G.over)endWave();
+  if(G.waveActive&&!G.spawnQueue.length&&!G.enemies.length&&!G.transports.length&&!G.over)endWave();
   if(Math.floor(G.time*4)!==Math.floor((G.time-dt)*4))updateHUD();
 }
 
@@ -7941,19 +8286,19 @@ function impact(p){
 /* ================================================================
    KAMERA · RTS: schwenken, drehen, zoomen (Maus + Touch)
    ================================================================ */
-var cam={target:new THREE.Vector3(0,0,2),az:0.52,el:0.79,dist:72,
-  tTarget:new THREE.Vector3(0,0,2),tAz:0.52,tEl:0.79,tDist:72};
+var cam={target:new THREE.Vector3(0,0,3),az:0.52,el:0.79,dist:148,
+  tTarget:new THREE.Vector3(0,0,3),tAz:0.52,tEl:0.79,tDist:148};
 function camHome(){
   var aspect=window.innerWidth/window.innerHeight;
   if(G&&G.mode==="front"){
     /* Festung unten am Bildrand, Front kommt von oben */
-    cam.tTarget.set(0,0,2.8);
+    cam.tTarget.set(0,0,26);
     cam.tAz=0;cam.tEl=0.84;
-    cam.tDist=aspect<0.75?118:(aspect<1.15?100:86);
+    cam.tDist=aspect<0.75?196:(aspect<1.15?182:164);
   }else{
-    cam.tTarget.set(0,0,2);
+    cam.tTarget.set(0,0,3);
     cam.tAz=0.52;cam.tEl=0.79;
-    cam.tDist=aspect<0.75?100:(aspect<1.15?86:74);
+    cam.tDist=aspect<0.75?182:(aspect<1.15?168:148);
   }
 }
 function applyCamera(dt){
@@ -7973,15 +8318,15 @@ function applyCamera(dt){
     camera.position.z+=rnd(-1,1)*G.shake*0.55;
   }
   camera.lookAt(cam.target.x,cam.target.y+0.6,cam.target.z);
-  sun.position.set(cam.target.x-56,70,cam.target.z+36);
+  sun.position.set(cam.target.x-68,88,cam.target.z+44);
   sun.target.position.set(cam.target.x,0,cam.target.z);
   sun.target.updateMatrixWorld();
 }
 function clampCam(){
-  cam.tTarget.x=clamp(cam.tTarget.x,-64,64);
-  cam.tTarget.z=clamp(cam.tTarget.z,-50,50);
+  cam.tTarget.x=clamp(cam.tTarget.x,-144,144);
+  cam.tTarget.z=clamp(cam.tTarget.z,-110,110);
   cam.tEl=clamp(cam.tEl,0.42,1.32);
-  cam.tDist=clamp(cam.tDist,26,155);
+  cam.tDist=clamp(cam.tDist,24,360);
 }
 function panBy(dxPx,dyPx){
   var scale=cam.dist*0.0016;
@@ -7991,6 +8336,56 @@ function panBy(dxPx,dyPx){
   cam.tTarget.z+=(-dxPx*rz+dyPx*fz)*scale;
   clampCam();
 }
+
+
+/* Minimap: Übersicht + Klick zum Kamera-Springen */
+var miniCanvas=$("minimapCanvas"),miniCtx=miniCanvas?miniCanvas.getContext("2d"):null,lastMini=0;
+function drawMinimap(){
+  if(!miniCtx||!G)return;
+  var w=miniCanvas.width,h=miniCanvas.height,g=miniCtx;
+  var sx=w/COLS,sy=h/ROWS;
+  g.fillStyle="#2e6d86";g.fillRect(0,0,w,h);
+  /* Land: im Front-Modus bis an den unteren Rand, sonst Insel mit Wasserrand */
+  g.fillStyle="#5d8440";
+  if(G.mode==="front")g.fillRect(4,7,w-8,h-7);
+  else g.fillRect(4,7,w-8,h-14);
+  g.fillStyle="#d8c493";g.fillRect(4,7,w-8,4);
+  if(G.mode!=="front")g.fillRect(4,h-11,w-8,4);
+  g.fillStyle="#9aa08e";
+  G.walls.forEach(function(wl){g.fillRect(wl.cx*sx,wl.cy*sy,Math.max(2,sx),Math.max(2,sy));});
+  g.fillStyle="#ffd76a";
+  G.towers.forEach(function(t){g.fillRect(t.cx*sx-1,t.cy*sy-1,4,4);});
+  g.fillStyle="#ffffff";
+  g.fillRect(G.hq.cx*sx-2,G.hq.cy*sy-2,7,7);
+  g.fillStyle="#ff8a3c";
+  G.transports.forEach(function(t){
+    g.beginPath();g.arc(clamp(t.x,0,COLS)*sx,clamp(t.y,0,ROWS)*sy,3.4,0,6.29);g.fill();
+  });
+  G.enemies.forEach(function(e){
+    g.fillStyle=e.def.boss?"#ff2a1e":"#e0523d";
+    var r=e.def.boss?4:2.2;
+    g.beginPath();g.arc(clamp(e.x,0,COLS)*sx,clamp(e.y,0,ROWS)*sy,r,0,6.29);g.fill();
+  });
+  /* Kamera-Blickfeld (Näherung) */
+  var cx=(cam.target.x/CELL+COLS/2)*sx,cy=(cam.target.z/CELL+ROWS/2)*sy;
+  var vw=clamp(cam.dist*0.34,18,w),vh=vw*h/w*0.72;
+  g.strokeStyle="rgba(255,255,255,0.85)";g.lineWidth=1.6;
+  g.strokeRect(cx-vw/2,cy-vh/2,vw,vh);
+}
+(function miniJump(){
+  var el=$("minimap");if(!el)return;
+  var down=false;
+  function jump(ev){
+    var r=el.getBoundingClientRect();
+    var gx=clamp((ev.clientX-r.left)/r.width,0,1)*COLS;
+    var gy=clamp((ev.clientY-r.top)/r.height,0,1)*ROWS;
+    cam.tTarget.x=wx(gx);cam.tTarget.z=wz(gy);
+    clampCam();drawMinimap();
+  }
+  el.addEventListener("pointerdown",function(ev){down=true;jump(ev);ev.preventDefault();});
+  el.addEventListener("pointermove",function(ev){if(down)jump(ev);});
+  window.addEventListener("pointerup",function(){down=false;});
+})();
 
 /* Picking */
 var raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2();
@@ -8097,7 +8492,7 @@ function handleTap(clientX,clientY,shiftKey){
     if(ids.length===2&&pinch){
       var a=pointers[ids[0]],b=pointers[ids[1]];
       var d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x);
-      if(d>10&&pinch.d>10)cam.tDist=clamp(cam.tDist*pinch.d/d,26,155);
+      if(d>10&&pinch.d>10)cam.tDist=clamp(cam.tDist*pinch.d/d,24,360);
       var da=ang-pinch.ang;
       if(Math.abs(da)<0.6)cam.tAz-=da;
       panBy((a.x+b.x)/2-pinch.mx,(a.y+b.y)/2-pinch.my);
@@ -8132,7 +8527,7 @@ function handleTap(clientX,clientY,shiftKey){
   el.addEventListener("pointercancel",endPointer);
   el.addEventListener("wheel",function(ev){
     ev.preventDefault();
-    cam.tDist=clamp(cam.tDist*(ev.deltaY>0?1.1:0.9),26,155);
+    cam.tDist=clamp(cam.tDist*(ev.deltaY>0?1.1:0.9),24,360);
   },{passive:false});
 })();
 
@@ -8176,7 +8571,7 @@ function updateHUD(){
     (frac>0.25?"linear-gradient(90deg,#b8862a,#e0aa3e)":"linear-gradient(90deg,#a02c1c,#e0523d)");
   $("hqText").textContent=Math.ceil(G.hq.hp)+" / "+G.hq.maxHp+" HP";
   $("stEra").textContent=ERAS[G.hq.era].name;
-  $("stIncome").textContent="+"+ERAS[G.hq.era].income.toFixed(1)+" Credits/s";
+  $("stIncome").textContent="+"+economyIncome().toFixed(1)+" Credits/s";
   $("btnPause").textContent=G.paused&&!menuOpen?"▶ Weiter":"⏸ Pause";
   $("btnPause").classList.toggle("on",G.paused&&!menuOpen);
   $("btnSpeed").textContent="⏩ "+G.speed+"×";
@@ -8185,7 +8580,7 @@ function updateHUD(){
 function updateWaveUI(){
   if(!G)return;
   var next=G.wave+1;
-  var active=!menuOpen&&(G.waveActive||G.spawnQueue.length>0||G.enemies.length>0);
+  var active=!menuOpen&&(G.waveActive||G.spawnQueue.length>0||G.enemies.length>0||G.transports.length>0);
   $("btnWave").textContent=active?
     "⚡ Welle "+next+" früher rufen (+"+(25+next*3)+" Bonus)":
     "▶ Welle "+next+" starten";
@@ -8343,8 +8738,8 @@ $("btnPanelToggle").addEventListener("click",function(){
 });
 $("camLeft").addEventListener("click",function(){cam.tAz+=0.45;});
 $("camRight").addEventListener("click",function(){cam.tAz-=0.45;});
-$("camIn").addEventListener("click",function(){cam.tDist=clamp(cam.tDist*0.82,26,155);});
-$("camOut").addEventListener("click",function(){cam.tDist=clamp(cam.tDist*1.22,26,155);});
+$("camIn").addEventListener("click",function(){cam.tDist=clamp(cam.tDist*0.82,24,360);});
+$("camOut").addEventListener("click",function(){cam.tDist=clamp(cam.tDist*1.22,24,360);});
 $("camHome").addEventListener("click",camHome);
 document.addEventListener("keydown",function(ev){
   if(ev.repeat)return;
@@ -8396,23 +8791,23 @@ $("btnReset").addEventListener("click",function(){
 function buildDemo(){
   newGame("center",true);
   G.credits=99999;
-  createTower("mg",14,8);createTower("flak",28,8);
-  createTower("at",14,22);createTower("arti",28,22);
-  createTower("tesla",21,7);createTower("rail",21,23);
-  for(var x=14;x<=29;x++){
-    if(x!==21&&x!==22){createWall(x,9);createWall(x,21);}
+  createTower("mg",31,18);createTower("flak",66,18);
+  createTower("at",31,52);createTower("arti",66,52);
+  createTower("tesla",48,17);createTower("rail",48,53);
+  for(var x=31;x<=67;x++){
+    if(x!==48&&x!==49){createWall(x,19);createWall(x,51);}
   }
-  for(var y=10;y<=20;y++){createWall(14,y);createWall(29,y);}
+  for(var y=20;y<=50;y++){createWall(31,y);createWall(67,y);}
   G.towers.forEach(function(t,i){t.level=1+i;t.skills=i%2?["double"]:[];rebuildTowerMesh(t);});
   var demoTypes=["schwert","knight","archer","cavalry","ram","siege","catapult","monk","schwert","knight"];
   demoTypes.forEach(function(type,i){
     var a=i/demoTypes.length*6.28+0.35;
-    var e=spawnEnemy(type,{x:22+Math.cos(a)*15.5,y:16+Math.sin(a)*11});
-    e.angle=Math.atan2(16-e.y,22-e.x);
+    var e=spawnEnemy(type,{x:49+Math.cos(a)*34,y:36+Math.sin(a)*25});
+    e.angle=Math.atan2(36-e.y,49-e.x);
     e.moving=0.8;
     syncEnemyMesh(e,0);
   });
-  G.credits=700;G.paused=true;
+  G.credits=1250;G.paused=true;
   computeFlow();updateHUD();renderShop();renderInspector();updateWaveUI();
 }
 
@@ -8444,6 +8839,7 @@ function animate(now){
     }
     /* Welt-Animationen laufen immer */
     waterUniforms.uTime.value=elapsed;
+    if(elapsed-lastMini>0.15){lastMini=elapsed;drawMinimap();}
     flags.forEach(function(f){
       var pos=f.mesh.geometry.attributes.position;
       for(var i=0;i<pos.count;i++){
