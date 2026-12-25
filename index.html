@@ -18,6 +18,9 @@
     TOWERS  – Turm-Stats (Kosten, Schaden, Reichweite, Kadenz)
     ENEMIES – Gegner-Stats & Verhaltens-Tags
     SKILLS  – Skill-Pool für die Level-5-Wahl
+    RES / ERA_RES / NODE_TYPES / ECO_DEFS – Wirtschaft Stufe 1:
+      Ressourcen pro Zeitalter, Vorkommen, Abbaugebäude, Vorratslager,
+      Arbeiter + Karren/LKW/Drohnen-Transport (updateEconomy)
     waveComposition() – Wellen-Zusammensetzung
   Fortschritt/Highscores: localStorage (zone-defense-3d-v1)
   ============================================================
@@ -61,7 +64,7 @@
   .btn:disabled{opacity:.45;cursor:default}
 
   /* Rechtes Panel: Welle, HQ, Inspektor */
-  #panel{position:fixed;top:76px;right:10px;z-index:19;width:272px;max-height:calc(100dvh - 210px);
+  #panel{position:fixed;top:76px;right:10px;z-index:19;width:272px;max-height:calc(100dvh - 248px);
     overflow-y:auto;padding:11px;scrollbar-width:thin}
   #panel h3{margin:0 0 7px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   #panel .controls{display:flex;flex-direction:column;gap:6px}
@@ -136,7 +139,7 @@
   .over-stats .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
 
   #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);z-index:60;
-    bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    bottom:calc(166px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:rgba(16,20,10,.94);border:1px solid var(--era);border-radius:11px;padding:10px 16px;
     font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;
     text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -149,23 +152,45 @@
   #errBox{position:fixed;left:10px;top:76px;z-index:99;max-width:min(92vw,560px);display:none;
     background:rgba(80,16,10,.95);border:1px solid #ff8a70;border-radius:10px;padding:10px 13px;
     font-size:13px;line-height:1.45;white-space:pre-wrap}
+  /* Ressourcenleiste + Bau-Tabs (Wirtschaft) */
+  #resBar{min-width:0}
+  #resItems{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:1px 0}
+  .resItem{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .resItem .resRate{font-size:10.5px;color:var(--good);font-weight:700;margin-left:2px}
+  .resItem.pulse{animation:resPulse .7s ease-out}
+  @keyframes resPulse{0%{transform:scale(1.22);filter:brightness(1.7)}100%{transform:scale(1)}}
+  #buildbar{flex-direction:column;align-items:stretch}
+  #buildTabs{display:flex;gap:6px;justify-content:center}
+  .tab-btn{border:1px solid var(--line);background:rgba(20,24,14,.85);border-radius:8px;
+    padding:5px 16px;font-weight:800;font-size:13px;min-height:2rem}
+  .tab-btn.on{background:var(--accent2);color:#141a0a;border-color:var(--accent2)}
+  .tab-btn:hover{filter:brightness(1.2)}
+  .build-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .build-btn .ecoIc{font-size:23px;line-height:1.18;display:block}
+  .build-btn .sub{font-size:10.5px;color:var(--good);font-weight:700;display:block;line-height:1.15}
+  .build-btn .cost .lack{color:#ff9a86}
+  #hoverTip{position:fixed;z-index:40;pointer-events:none;display:none;max-width:270px;
+    background:rgba(16,20,10,.95);border:1px solid var(--era);border-radius:10px;
+    padding:8px 11px;font-size:12.5px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #hoverTip b{color:var(--accent)}
   @media (max-width:1520px){#buildHint{display:none}}
   @media (max-width:760px){
     .stat{min-width:66px;padding:3px 8px 4px}.stat .val{font-size:15.5px}.stat.wide{flex:1 1 150px}
+    .resItem{font-size:12.5px}#resItems{gap:7px}.tab-btn{padding:4px 11px;font-size:12px}
     .stat.modeStat{display:none}
-    #panel{top:128px;right:8px;left:auto;width:238px;max-height:calc(100dvh - 330px);padding:9px}
+    #panel{top:150px;right:8px;left:auto;width:238px;max-height:calc(100dvh - 372px);padding:9px}
     #panel.collapsed{display:none}
     #btnPanelToggle{display:block}
     .build-btn{min-width:76px;flex-basis:76px;padding:4px 4px 5px}
     .build-btn .nm{font-size:10px;white-space:nowrap;letter-spacing:-0.02em}.build-btn svg{width:30px;height:22px}
-    #minimap{width:104px;height:78px;left:8px;bottom:calc(224px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    #camBtns{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:8px;right:auto}
-    #camBtns.shifted{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #minimap{width:104px;height:78px;left:8px;bottom:calc(262px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #camBtns{bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:8px;right:auto}
+    #camBtns.shifted{bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .overlay{justify-content:center;align-items:flex-start;padding:10px 8px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .sheet{padding:14px}.sheet h2{font-size:24px}.sheet .lead{font-size:13px;margin-bottom:10px}
     .mode{padding:11px}.mode .ds{font-size:12.5px}.howto{font-size:12px;line-height:1.55;padding:9px 11px}
     #banner{top:132px;font-size:13.5px}
-    #toast{bottom:calc(226px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #toast{bottom:calc(264px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
 </style>
 </head>
@@ -177,6 +202,7 @@
   <div class="stat plate modeStat"><span class="lbl">Modus</span><span class="val" id="stMode" style="font-size:15px">–</span></div>
   <div class="stat plate"><span class="lbl">Welle</span><span class="val" id="stWave">0</span></div>
   <div class="stat plate credits"><span class="lbl">Credits</span><span class="val" id="stCredits">0</span></div>
+  <div class="stat plate" id="resBar" aria-label="Ressourcen"><span class="lbl">Ressourcen</span><div id="resItems"></div></div>
   <div class="stat plate wide"><span class="lbl">HQ-Integrität</span>
     <div class="bar"><i id="hqFill" style="width:100%"></i></div>
     <span class="sub" id="hqText">–</span></div>
@@ -202,7 +228,8 @@
 </aside>
 
 <div id="buildHint" class="plate"><b>Kamera:</b> Ziehen schwenkt, Rechtsziehen oder Q/E dreht, Mausrad zoomt.<br>
-<b>Bauen:</b> unten wählen, dann aufs Feld klicken (Zentral 98 × 72 · Front 56 × 40 Felder). Alles zubauen ist erlaubt – Gegner sprengen die schwächste Mauer.</div>
+<b>Bauen:</b> unten wählen, dann aufs Feld klicken (Zentral 98 × 72 · Front 56 × 40 Felder). Alles zubauen ist erlaubt – Gegner sprengen die schwächste Mauer.<br>
+<b>Wirtschaft:</b> Tab <b>⛏ Wirtschaft</b> (Taste B) – Abbaugebäude nur auf passenden Vorkommen (Felsen, Wald, Feld …). Arbeiter bauen sichtbar ab, Karren/LKW/Drohnen bringen die Ressourcen ins <b>Vorratslager</b> – erst dann zählen sie.</div>
 
 <div id="minimap" class="plate" title="Minimap – klicken zum Springen"><canvas id="minimapCanvas" width="320" height="232"></canvas></div>
 <nav id="buildbar" class="plate" aria-label="Bauen"></nav>
@@ -218,7 +245,7 @@
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
     <h2>Zone Defense <span class="d3">3D</span></h2>
-    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D. <b>Zentral</b> spielst du auf der grossen Insel (98 × 72 Felder) mit Platz für grosse Festungen und spätere Wirtschaftsgebäude, <b>Front</b> auf einer kompakteren Karte (56 × 40) mit einer Stadt hinter deiner Festung, die du mit verteidigst. Baue Steinmauern mit Zinnen, Bogenschützen- und Ballisten-Türme frei auf der Insel; komplett zubauen ist erlaubt, dann brechen die Gegner durch deine schwächste Stelle. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, Stadt, neue Türme und Gegner ins nächste Zeitalter.</p>
+    <p class="lead">Verteidige deine Festung vom <b>Mittelalter</b> über Schwarzpulver und Moderne bis ins Nano-Zeitalter – in echtem 3D. <b>Zentral</b> spielst du auf der grossen Insel (98 × 72 Felder) mit Platz für grosse Festungen und spätere Wirtschaftsgebäude, <b>Front</b> auf einer kompakteren Karte (56 × 40) mit einer Stadt hinter deiner Festung, die du mit verteidigst. Baue Steinmauern mit Zinnen, Bogenschützen- und Ballisten-Türme frei auf der Insel; komplett zubauen ist erlaubt, dann brechen die Gegner durch deine schwächste Stelle. Mit jedem HQ-Upgrade verwandeln sich Festung, Mauern, Stadt, neue Türme und Gegner ins nächste Zeitalter. Dazu kommt die <b>Wirtschaft</b>: Steinbrüche, Holzfäller und Farmen auf den Vorkommen der Karte, Arbeiter bauen sichtbar ab und Karren bringen alles ins Vorratslager – von Stein und Holz über Öl und Uran bis zu Nanomaterial und Daten.</p>
     <div class="mode-grid">
       <button class="mode" id="modeCenter">
         <div class="nm">◎ Zentral-Verteidigung</div>
@@ -233,7 +260,8 @@
     </div>
     <div class="howto">
       <b>Kamera:</b> Ziehen = schwenken · Rechtsziehen / <b>Q</b>/<b>E</b> = drehen · Mausrad / Pinch = zoomen.<br>
-      <b>Spielen:</b> <b>1–6</b> Türme, <b>W</b> Mauer, <b>R</b> Reparieren, <b>X</b> Verkaufen, <b>Space</b> Pause. Credits gibt es für Kills, Wellen-Boni und HQ-Income.
+      <b>Spielen:</b> <b>1–6</b> Türme, <b>W</b> Mauer, <b>R</b> Reparieren, <b>X</b> Verkaufen, <b>Space</b> Pause. Credits gibt es für Kills, Wellen-Boni und HQ-Income.<br>
+      <b>Wirtschaft (Stufe 1):</b> Bau-Leiste unten hat zwei Tabs – <b>⚔ Verteidigung</b> und <b>⛏ Wirtschaft</b> (Taste <b>B</b> wechselt, <b>7–0</b> Abbaugebäude, <b>L</b> Vorratslager). Auf der Karte liegen Vorkommen: Felsen (Stein), Wald (Holz), fruchtbare Felder (Nahrung) und mehr – sie verwandeln sich mit dem Zeitalter (Eisen, Öl, Uran, Naniten …). Ein Abbaugebäude kannst du nur auf dem passenden Vorkommen platzieren; die Vorschau zeigt den Ertrag. Arbeiter hacken, sägen und ernten sichtbar, der Ressourcen-Stapel am Gebäude wächst, und Karren (später LKW, Hover-Transporter und Drohnen) fahren die Ladung zum <b>Vorratslager</b> – erst bei Ankunft zählen die Ressourcen. Mauern und Türme kosten teilweise Stein/Metall, das HQ-Upgrade einen Ressourcen-Mix; fehlt etwas, kannst du es teurer mit Credits ausgleichen. Nahrung über 10 Vorrat erhöht das Einkommen von Festung und Stadt. Abbaugebäude sind zerstörbar – schütze deine Wirtschaft!
       Gegner werden zeitaltergerecht angeliefert: Landungsboote und Galeonen legen an der Küste an, später kommen Landungsboote, Transportflugzeuge mit Fallschirmjägern, Dropships und Nano-Trägerschiffe. Zeppeline lassen ebenfalls Truppen ab. Die <b>Minimap</b> unten links zeigt die ganze Karte – klicken springt mit der Kamera dorthin.
       Alle 5 Level wählt ein Turm einen Spezial-Skill (★ anklicken). <b>CAP</b> heisst: Turm wartet aufs HQ-Zeitalter.
       Im Mittelalter kämpfen Bogenschützen, Ballisten und Katapulte gegen Ritter, Rammböcke und Belagerungstürme. Später werden daraus Kanonen, MG-Nester, Flak, Tesla- und Rail-Türme bis zu Nano-Schwärmen. Beim HQ-Upgrade verwandeln sich alle bestehenden Türme automatisch ins neue Zeitalter – Modell, Name, Geschosse und Effekte inklusive. Neue Türme werden immer im aktuellen HQ-Zeitalter gebaut. Alle 10 Wellen kommt ein Boss des aktuellen Zeitalters.
@@ -264,6 +292,7 @@
   </div>
 </div>
 
+<div id="hoverTip" role="status"></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -4980,22 +5009,14 @@ var WALL_HP=[0,340,580,1080,1900,3100];
 var WALL_COST=16;
 var WALL_COSTS=[0,16,24,34,48,66];
 var ERA_COST_MUL=[0,1,1.3,1.65,2.15,2.8];
-/* ================================================================
-   WIRTSCHAFT (Vorbereitung) · Spaeter hier Wirtschaftsgebäude eintragen:
-   ECONOMY_BUILDINGS = { mine:{name:"Mine",cost:...,income:...,era:1}, ... }
-   Gebaute Gebäude landen in G.economy.buildings ({type,cx,cy,...}) und
-   economyIncome() summiert ihr Einkommen automatisch zum HQ-Income.
-   Die grosse Zentral-Karte (98x72) laesst dafuer genug Bauplatz frei;
-   im Front-Modus (56x40) gibt die Stadt hinter der Festung CITY_INCOME.
-   ================================================================ */
+/* Wirtschaft Stufe 1 ist unten als eigener Block umgesetzt
+   (RES/NODE_TYPES/ECO_DEFS, Vorkommen, Abbau, Transport, Lager).
+   economyIncome(): HQ-Grundincome + Stadt (Front) + Nahrungs-Bonus. */
 var ECONOMY_BUILDINGS={};
 function economyIncome(){
   var sum=ERAS[G?G.hq.era:1].income;
   if(G&&G.mode==="front")sum+=CITY_INCOME[G.hq.era];
-  if(G&&G.economy)G.economy.buildings.forEach(function(b){
-    var def=ECONOMY_BUILDINGS[b.type];
-    if(def)sum+=def.income||0;
-  });
+  if(typeof foodBonusActive==="function"&&foodBonusActive())sum*=1.35;
   return sum;
 }
 function wallCost(){return WALL_COSTS[G?G.hq.era:1];}
@@ -5128,6 +5149,7 @@ function sfx(kind){
   else if(kind==="cannon"){noiseSnd(0.34,0.1,460);tone(78,0.3,"sine",0.09,36);}
   else if(kind==="catapult"){tone(190,0.22,"triangle",0.04,420);noiseSnd(0.14,0.035,700);}
   else if(kind==="energy")tone(1500,0.13,"sawtooth",0.028,320);
+  else if(kind==="coin")tone(990,0.09,"triangle",0.028,1320);
 }
 
 /* Helfer */
@@ -7420,6 +7442,1444 @@ function buildEnemyMesh(type){
 }
 
 /* ================================================================
+   WIRTSCHAFT STUFE 1 · Vorkommen, Abbau, Transport, Vorratslager
+   Ressourcen pro Zeitalter (Credits bleiben):
+     1 Mittelalter:    Stein, Holz, Nahrung
+     2 Schwarzpulver:  Stein, Eisen, Nahrung, Pulver
+     3 Moderne:        Metall, Öl, Nahrung, Elektronik
+     4 Near-Future:    Metall, Energie, Uran
+     5 Nano:           Nanomaterial, Energie, Uran, Daten
+   Vorkommen liegen als 2x2-Felder auf der Karte (4 Familien A-D,
+   sie verwandeln sich mit dem Zeitalter). Abbaugebäude nur auf dem
+   passenden Vorkommen. Arbeiter bauen sichtbar ab, der Stapel am
+   Gebäude wächst, Karren/LKW/Drohnen bringen die Ladung zum
+   Vorratslager – erst bei Ankunft zählen die Ressourcen.
+   Balancing: RES / NODE_TYPES (Ertrag+Menge) / ECO_DEFS (Kosten+HP)
+   / HQ_RES_COST / LOAD_SIZE / CARRIER_SPEED hier anpassen.
+   ================================================================ */
+var RES={
+  stone:{name:"Stein",icon:"🪨",color:0xb8b0a0,value:2},
+  wood:{name:"Holz",icon:"🪵",color:0x9a6a3c,value:2},
+  food:{name:"Nahrung",icon:"🌾",color:0xe0c84e,value:2},
+  iron:{name:"Eisen",icon:"🔩",color:0xb87333,value:3},
+  powder:{name:"Pulver",icon:"💣",color:0x4a4a52,value:3},
+  metal:{name:"Metall",icon:"⚙️",color:0x8a9aa8,value:3},
+  oil:{name:"Öl",icon:"🛢️",color:0x2c2c34,value:3},
+  elec:{name:"Elektronik",icon:"🔌",color:0x3ec8a8,value:4},
+  energy:{name:"Energie",icon:"⚡",color:0xffd76a,value:4},
+  uranium:{name:"Uran",icon:"☢️",color:0x7ee85a,value:6},
+  nano:{name:"Nanomaterial",icon:"◈",color:0xc89aff,value:6},
+  data:{name:"Daten",icon:"💾",color:0x5ce0ff,value:6}
+};
+var ERA_RES=[null,
+  ["stone","wood","food"],
+  ["stone","iron","food","powder"],
+  ["metal","oil","food","elec"],
+  ["metal","energy","uranium"],
+  ["nano","energy","uranium","data"]];
+var START_RES={stone:120,wood:100,food:80,iron:0,powder:0,metal:0,oil:0,
+  elec:0,energy:0,uranium:0,nano:0,data:0};
+var RES_NODE={stone:"rock",wood:"forest",food:"field",iron:"ironvein",
+  powder:"saltpeter",metal:"metalvein",oil:"oilfield",elec:"elecvein",
+  energy:"geothermal",uranium:"uraniumvein",nano:"nanodeposit",data:"datanode"};
+var RES_BUILDING={stone:"quarry",wood:"lumber",food:"farm",iron:"ironmine",
+  powder:"powdermill",metal:"metalmine",oil:"oilpump",elec:"elecfab",
+  energy:"powerplant",uranium:"uranmine",nano:"nanofab",data:"datacenter"};
+/* amount:0 = unendlich (Farm/Energie/Daten), sonst endliches Vorkommen */
+var NODE_TYPES={
+  rock:{res:"stone",name:"Steinvorkommen",icon:"🪨",yield:1.15,amount:2600},
+  forest:{res:"wood",name:"Wald",icon:"🌲",yield:1.05,amount:2400},
+  field:{res:"food",name:"Fruchtbares Feld",icon:"🌾",yield:1.25,amount:0},
+  ironvein:{res:"iron",name:"Eisenader",icon:"🔩",yield:0.85,amount:2200},
+  saltpeter:{res:"powder",name:"Salpeter-Vorkommen",icon:"💣",yield:0.7,amount:1800},
+  metalvein:{res:"metal",name:"Metallvorkommen",yield:0.95,amount:3000},
+  oilfield:{res:"oil",name:"Ölfeld",icon:"🛢️",yield:0.8,amount:2600},
+  elecvein:{res:"elec",name:"Silizium-Vorkommen",icon:"🔌",yield:0.65,amount:2000},
+  geothermal:{res:"energy",name:"Energiequelle",icon:"⚡",yield:1.1,amount:0},
+  uraniumvein:{res:"uranium",name:"Uranvorkommen",icon:"☢️",yield:0.5,amount:1600},
+  nanodeposit:{res:"nano",name:"Naniten-Quelle",icon:"◈",yield:0.9,amount:3200},
+  datanode:{res:"data",name:"Datenknoten",icon:"💾",yield:0.8,amount:0}
+};
+/* Vorkommen-Familien: verwandeln sich mit dem Zeitalter mit */
+var SLOT_TYPES={
+  A:[null,"rock","rock","metalvein","metalvein","nanodeposit"],
+  B:[null,"forest","ironvein","oilfield","uraniumvein","uraniumvein"],
+  C:[null,"field","field","field","geothermal","datanode"],
+  D:[null,"forest","saltpeter","elecvein","geothermal","geothermal"]
+};
+var ECO_DEFS={
+  quarry:{res:"stone",icon:"⛏️",cost:80,hp:560,names:[null,"Steinbruch","Steinbruch"],
+    desc:"Baut Stein am Felsen ab. Karren bringen ihn ins Vorratslager."},
+  lumber:{res:"wood",icon:"🪓",cost:70,hp:500,names:[null,"Holzfällerlager"],
+    desc:"Fällt Holz im Wald. Karren bringen es ins Vorratslager."},
+  farm:{res:"food",icon:"🌾",cost:70,hp:500,names:[null,"Bauernhof","Gutshof","Agrarbetrieb"],
+    desc:"Erntet Nahrung auf fruchtbarem Feld (unerschöpflich). Nahrung über 10 erhöht das Einkommen."},
+  ironmine:{res:"iron",icon:"⛏️",cost:110,hp:600,names:[null,null,"Eisenmine"],
+    desc:"Fördert Eisen aus der Ader."},
+  powdermill:{res:"powder",icon:"💣",cost:120,hp:540,names:[null,null,"Pulvermühle"],
+    desc:"Gewinnt Salpeter und mahlt Schwarzpulver."},
+  metalmine:{res:"metal",icon:"⚙️",cost:140,hp:680,names:[null,null,null,"Metallmine","Erz-Extraktor"],
+    desc:"Fördert Metall für Mauern, Türme und Upgrades."},
+  oilpump:{res:"oil",icon:"🛢️",cost:160,hp:620,names:[null,null,null,"Ölbohrturm"],
+    desc:"Pumpt Öl aus dem Ölfeld. Tankwagen liefern ans Lager."},
+  elecfab:{res:"elec",icon:"🔌",cost:170,hp:620,names:[null,null,null,"Silizium-Mine"],
+    desc:"Gewinnt Silizium für Elektronik."},
+  uranmine:{res:"uranium",icon:"☢️",cost:220,hp:720,names:[null,null,null,null,"Uranmine","Uran-Extraktor"],
+    desc:"Fördert Uran – selten und wertvoll. Gut schützen!"},
+  powerplant:{res:"energy",icon:"⚡",cost:200,hp:700,names:[null,null,null,null,"Geothermie-Kraftwerk","Fusionsreaktor"],
+    desc:"Erzeugt Energie aus der Quelle (unerschöpflich)."},
+  nanofab:{res:"nano",icon:"◈",cost:260,hp:780,names:[null,null,null,null,null,"Nanofabrik"],
+    desc:"Erntet Naniten aus der Quelle und formt Nanomaterial."},
+  datacenter:{res:"data",icon:"💾",cost:240,hp:740,names:[null,null,null,null,null,"Datenzentrum"],
+    desc:"Sammelt Daten am Datenknoten (unerschöpflich). Drohnen liefern sie ans Lager."},
+  storage:{res:null,icon:"📦",cost:120,hp:760,
+    names:[null,"Vorratslager","Vorratslager","Depot","Logistik-Hub","Nano-Lager"],
+    desc:"Ziel aller Transporte: Erst wenn Karren/LKW/Drohnen hier abladen, zählen die Ressourcen. Näher an den Abbaugebäuden = schnellere Lieferungen."}
+};
+ECONOMY_BUILDINGS=ECO_DEFS;
+var ERA_YIELD_MUL=[0,1,1.25,1.6,2.1,2.8];
+var LOAD_SIZE=[0,24,28,36,44,52];
+var CARRIER_SPEED=[0,2.3,2.5,3.4,3.9,4.6];
+var CARRIER_NAME=[null,"Karren","Wagen","LKW","Hover-Transporter","Transportdrohne"];
+var HQ_RES_COST={2:{stone:150,wood:100,food:80},3:{stone:220,iron:160,powder:60},
+  4:{metal:260,oil:140,elec:80},5:{metal:300,energy:160,uranium:60}};
+/* Umwandlung der Vorräte beim Zeitalterwechsel: [von,zu,Faktor] */
+var RES_CONVERT={2:[["wood","iron",0.5]],
+  3:[["stone","metal",0.7],["iron","metal",0.8],["powder","oil",0.6]],
+  4:[["oil","energy",0.7],["food","energy",0.3],["elec","energy",0.8]],
+  5:[["metal","nano",0.6]]};
+
+function ecoName(type,era){
+  var names=ECO_DEFS[type].names;
+  for(var e=Math.min(era||(G?G.hq.era:1),5);e>=1;e--)if(names[e])return names[e];
+  return type;
+}
+function ecoTypesForEra(era){
+  return ERA_RES[era].map(function(r){return RES_BUILDING[r];});
+}
+function isEcoBuild(build){return !!build&&!!ECO_DEFS[build]&&build!=="storage";}
+function primaryRes(){return ERA_RES[G?G.hq.era:1][0];}
+function secondaryRes(){return ERA_RES[G?G.hq.era:1][1];}
+function foodBonusActive(){return !!(G&&G.res&&G.res.food>=10);}
+
+/* --- Kosten: Credits + Ressourcen, Fehlendes per Credits ausgleichbar --- */
+function wallCostObj(){
+  var r={};r[primaryRes()]=3+(G?G.hq.era:1);
+  return{credits:wallCost(),res:r};
+}
+var TOWER_RES_MAIN={mg:8,at:14,flak:10,arti:18,tesla:12,rail:16};
+var TOWER_RES_SECOND={mg:0,at:4,flak:6,arti:6,tesla:8,rail:8};
+function towerCostObj(type){
+  var r={};r[primaryRes()]=TOWER_RES_MAIN[type];
+  if(TOWER_RES_SECOND[type])r[secondaryRes()]=(r[secondaryRes()]||0)+TOWER_RES_SECOND[type];
+  return{credits:towerCost(type),res:r};
+}
+function ecoCostObj(type){
+  var era=G?G.hq.era:1,r={};
+  r[primaryRes()]=type==="storage"?16:12;
+  if(type==="storage")r[secondaryRes()]=(r[secondaryRes()]||0)+8;
+  return{credits:Math.round(ECO_DEFS[type].cost*(1+(era-1)*0.35)/5)*5,res:r};
+}
+function hqCostObj(nextEra){
+  return{credits:ERAS[nextEra].hqCost,res:HQ_RES_COST[nextEra]||{}};
+}
+function buildCostObj(build){
+  if(build==="wall")return wallCostObj();
+  if(TOWERS[build])return towerCostObj(build);
+  if(ECO_DEFS[build])return ecoCostObj(build);
+  return{credits:0,res:{}};
+}
+function buildDisplayName(build){
+  if(build==="wall")return ERAS[G.hq.era].wall;
+  if(TOWERS[build])return towerName(build);
+  if(ECO_DEFS[build])return ecoName(build);
+  return build;
+}
+function costCreditNeed(cost){
+  var need=cost.credits;
+  for(var r in cost.res){
+    var have=G&&G.res?G.res[r]||0:0;
+    if(have<cost.res[r])need+=(cost.res[r]-have)*RES[r].value;
+  }
+  return Math.ceil(need);
+}
+function canAfford(cost){return G&&G.credits>=costCreditNeed(cost);}
+function payCost(cost){
+  var invested=cost.credits;
+  for(var r in cost.res){
+    var amt=cost.res[r],have=G.res[r]||0,use=Math.min(have,amt);
+    G.res[r]=have-use;
+    G.credits-=(amt-use)*RES[r].value;
+    invested+=amt*RES[r].value;
+  }
+  G.credits-=cost.credits;
+  return Math.round(invested);
+}
+function costText(cost){
+  var parts=["⬢ "+cost.credits];
+  for(var r in cost.res){
+    var have=G&&G.res?Math.floor(G.res[r]||0):0;
+    var lack=have<cost.res[r];
+    parts.push((lack?"<span class='lack'>":"")+RES[r].icon+" "+cost.res[r]+(lack?"</span>":""));
+  }
+  return parts.join(" · ");
+}
+function costPlainText(cost){
+  var parts=[cost.credits+" Credits"];
+  for(var r in cost.res)parts.push(cost.res[r]+" "+RES[r].name);
+  return parts.join(" + ");
+}
+function affordToast(name,cost){
+  var need=costCreditNeed(cost);
+  toast("Nicht genug für "+name+": "+costPlainText(cost)+
+    " (Fehlendes per Credits = "+need+" Credits gesamt, du hast "+Math.floor(G.credits)+")");
+}
+
+/* --- Vorkommen --- */
+function nodeAt(cx,cy){return G&&G.nodeGrid?G.nodeGrid[key(cx,cy)]||null:null;}
+function nodeYield(node){
+  return NODE_TYPES[node.type].yield*node.rich*ERA_YIELD_MUL[G.hq.era];
+}
+function nodeDepleted(node){return node.amount<=0;}
+function richText(rich){return rich>=1.2?"reichhaltig":(rich<=0.85?"karg":"normal");}
+function startStorageCell(mode){
+  return mode==="front"?{cx:G.hq.cx+3,cy:G.hq.cy}:{cx:G.hq.cx-3,cy:G.hq.cy};
+}
+function rectDist(ax,ay,aw,ah,bx,by,bw,bh){
+  var dx=Math.max(bx-(ax+aw),ax-(bx+bw),0),dy=Math.max(by-(ay+ah),ay-(by+bh),0);
+  return Math.sqrt(dx*dx+dy*dy);
+}
+function generateNodes(mode){
+  G.nodes=[];G.nodeGrid={};
+  var rng=seededRnd(mode==="front"?1234567:7654321);
+  var counts=mode==="front"?{A:4,B:3,C:4,D:3}:{A:7,B:6,C:7,D:5};
+  var store=startStorageCell(mode);
+  function tryPlace(slot,cx,cy,minSep){
+    if(cx<2||cy<2||cx+2>COLS-2||cy+2>ROWS-2)return false;
+    if(mode==="front"&&cy>ROWS-8)return false;
+    if(rectDist(cx,cy,2,2,G.hq.cx,G.hq.cy,2,2)<4)return false;
+    if(rectDist(cx,cy,2,2,store.cx,store.cy,2,2)<4)return false;
+    for(var i=0;i<G.nodes.length;i++){
+      var n=G.nodes[i];
+      if(Math.hypot(n.cx-cx,n.cy-cy)<minSep)return false;
+    }
+    var rich=rng()<0.25?0.8:(rng()<0.3?1.25:1);
+    var type=SLOT_TYPES[slot][1],def=NODE_TYPES[type];
+    var amount=def.amount?Math.round(def.amount*rich*(0.85+rng()*0.5)):Infinity;
+    var node={id:nextId++,kind:"node",slot:slot,type:type,cx:cx,cy:cy,
+      x:cx+1,y:cy+1,rich:rich,amount:amount,maxAmount:amount,
+      occupiedBy:null,phase:rng()*6.28,flash:0};
+    G.nodes.push(node);
+    for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)
+      G.nodeGrid[key(cx+dx,cy+dy)]=node;
+    node.mesh=buildNodeMesh(node);
+    placeMesh(node);
+    return true;
+  }
+  /* Garantierte Vorkommen in Festungsnähe, damit der Start flüssig ist */
+  var near=mode==="front"?
+    [["A",-10,-9],["B",9,-10],["C",-8,-16],["D",10,-18]]:
+    [["A",8,-8],["B",-11,-7],["C",8,7],["D",-10,8]];
+  var placedCount={A:0,B:0,C:0,D:0};
+  near.forEach(function(p){
+    if(tryPlace(p[0],G.hq.cx+p[1],G.hq.cy+p[2],6))placedCount[p[0]]++;
+  });
+  ["A","B","C","D"].forEach(function(slot){
+    var tries=0;
+    while(placedCount[slot]<counts[slot]&&tries<900){
+      tries++;
+      var cx=3+Math.floor(rng()*(COLS-8));
+      var cy=mode==="front"?3+Math.floor(rng()*(ROWS-13)):3+Math.floor(rng()*(ROWS-8));
+      var sep=tries<450?(mode==="front"?8:10):(mode==="front"?6:7);
+      if(tryPlace(slot,cx,cy,sep))placedCount[slot]++;
+    }
+  });
+}
+function refreshNodeHighlights(){
+  if(!G||!G.nodes)return;
+  var want=isEcoBuild(G.build)?ECO_DEFS[G.build].res:null;
+  G.nodes.forEach(function(n){
+    var ring=n.mesh&&n.mesh.userData.ring,label=n.mesh&&n.mesh.userData.label;
+    var match=want&&NODE_TYPES[n.type].res===want&&!n.occupiedBy&&!nodeDepleted(n);
+    if(ring){
+      ring.visible=!!match;
+      if(match)ring.material.color.setHex(canAfford(ecoCostObj(G.build))?0x7ec850:0xe0aa3e);
+    }
+    if(label){
+      var sc=match?1.05:0.72;
+      label.scale.set(1.7*sc,0.85*sc,1);
+      label.material.opacity=n.occupiedBy?0:0.92;
+    }
+  });
+}
+
+/* --- Vorkommen-Modelle (sichtbar auf der Karte) --- */
+function ecoRockCluster(g,mat,accent,n,spread,seed){
+  var rng=seededRnd(seed||42),added=[];
+  for(var i=0;i<n;i++){
+    var r=0.42+rng()*0.75;
+    var rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mat);
+    rock.position.set((rng()*2-1)*spread,r*0.42,(rng()*2-1)*spread);
+    rock.rotation.set(rng()*3,rng()*3,rng()*3);
+    rock.scale.y=0.72+rng()*0.3;
+    rock.castShadow=true;rock.receiveShadow=true;g.add(rock);added.push(rock);
+    if(accent&&rng()<0.75){
+      var shard=cone(g,0.13+rng()*0.12,0.5+rng()*0.55,
+        rock.position.x+(rng()*0.8-0.4),r*0.85,rock.position.z+(rng()*0.8-0.4),accent,5);
+      shard.rotation.set(rng()*0.7-0.35,0,rng()*0.7-0.35);added.push(shard);
+    }
+  }
+  return added;
+}
+function ecoTree(g,x,z,s,pine){
+  cyl(g,0.11*s,0.17*s,1.3*s,x,0.65*s,z,MAT(0x6a4e32,0.95,0),7);
+  if(pine){
+    for(var i=0;i<3;i++)
+      cone(g,(1.05-i*0.26)*s,1.45*s,x,(1.45+i*0.72)*s,z,
+        MAT([0x3f6034,0x4a6c3a,0x38542e][i%3],0.92,0,{flat:true}),8);
+  }else{
+    sph(g,0.98*s,x,2.0*s,z,MAT(0x5d7f3c,0.92,0,{flat:true}),8,6);
+    sph(g,0.68*s,x+0.55*s,1.68*s,z+0.25*s,MAT(0x6d8f46,0.92,0,{flat:true}),8,6);
+    sph(g,0.58*s,x-0.5*s,1.78*s,z-0.3*s,MAT(0x7d9a4e,0.92,0,{flat:true}),8,6);
+  }
+}
+function buildNodeMesh(node){
+  var g=new THREE.Group(),type=node.type,def=NODE_TYPES[type];
+  var dead=nodeDepleted(node);
+  var gray=MAT(0x8d8a80,0.96,0,{flat:true});
+  var rng=seededRnd(node.id*7919+13);
+  /* Bodenfleck, damit das Vorkommen als Fläche lesbar ist */
+  var patchCol={rock:0xa89a80,forest:0x4c6c34,field:0x8a6a42,ironvein:0x9a7a5c,
+    saltpeter:0xcac0a4,metalvein:0x7c8894,oilfield:0x5c5648,elecvein:0x8a9a94,
+    geothermal:0x8a6a54,uraniumvein:0x6c7a5c,nanodeposit:0x7a6c94,datanode:0x4c5c6c}[type];
+  var patch=box(g,3.8,0.1,3.8,0,0.05,0,MAT(dead?0x9a968a:patchCol,0.97,0));
+  patch.castShadow=false;
+  if(type==="rock"){
+    ecoRockCluster(g,dead?gray:MAT(0xa8a294,0.95,0,{flat:true}),null,7,1.25,node.id);
+  }else if(type==="forest"){
+    var spots=[[-1.1,-1],[0.2,-1.25],[1.15,-0.7],[-0.7,0.35],[0.75,0.55],[-1.2,1.15],[0.35,1.25]];
+    spots.forEach(function(p,i){ecoTree(g,p[0],p[1],0.82+rng()*0.4,i%2===0);});
+    for(var st=0;st<3;st++)cyl(g,0.24,0.28,0.4,-1.3+st*1.25,0.2,1.45,MAT(0x8a6a44,0.95,0),8);
+  }else if(type==="field"){
+    for(var row=0;row<5;row++){
+      var ridge=box(g,3.4,0.16,0.34,0,0.16,-1.35+row*0.68,MAT(0x6e5234,0.97,0));
+      ridge.castShadow=false;
+      for(var wI=0;wI<7;wI++){
+        var wheat=cone(g,0.13,0.72,-1.5+wI*0.5+(rng()*0.16-0.08),0.55,
+          -1.35+row*0.68,MAT(row%2?0xe0c84e:0xc8b84a,0.9,0,{flat:true}),6);
+        wheat.castShadow=false;
+      }
+    }
+    [[-1.75,-1.75],[1.75,-1.75],[-1.75,1.75],[1.75,1.75]].forEach(function(p){
+      cyl(g,0.06,0.07,0.85,p[0],0.42,p[1],MAT(0x6a4e32,0.95,0),6);
+    });
+  }else if(type==="ironvein"){
+    ecoRockCluster(g,dead?gray:MAT(0x8a6a52,0.94,0,{flat:true}),
+      dead?null:MAT(0xb87333,0.45,0.75),6,1.2,node.id);
+  }else if(type==="saltpeter"){
+    ecoRockCluster(g,dead?gray:MAT(0xb8b0a0,0.95,0,{flat:true}),
+      dead?null:MAT(0xf2ead2,0.6,0.1,{emissive:0xd8cba0,ei:0.35}),6,1.2,node.id);
+    for(var bI=0;bI<3;bI++)cyl(g,0.3,0.34,0.62,-1.2+bI*0.75,0.31,1.35,MAT(0x6e5234,0.92,0,{map:woodTex}),9);
+  }else if(type==="metalvein"){
+    ecoRockCluster(g,dead?gray:MAT(0x6c7a88,0.8,0.35,{flat:true}),
+      dead?null:MAT(0xb8c8d4,0.3,0.9),7,1.25,node.id);
+  }else if(type==="oilfield"){
+    ecoRockCluster(g,MAT(0x7c7668,0.95,0,{flat:true}),null,4,1.35,node.id);
+    var pool=cyl(g,1.15,1.25,0.12,0.2,0.12,0.15,
+      MAT(0x1c1c22,0.16,0.55),18);
+    pool.castShadow=false;
+    var pool2=cyl(g,0.55,0.62,0.1,-1.05,0.1,-0.9,MAT(0x24242c,0.16,0.55),14);
+    pool2.castShadow=false;
+    sph(g,0.16,0.55,0.24,-0.25,MAT(0x3c3c48,0.2,0.6),8,6);
+  }else if(type==="elecvein"){
+    ecoRockCluster(g,dead?gray:MAT(0x8a9a94,0.9,0.1,{flat:true}),
+      dead?null:MAT(0x3ec8a8,0.35,0.2,{emissive:0x2ea888,ei:0.85}),6,1.2,node.id);
+  }else if(type==="geothermal"){
+    ecoRockCluster(g,MAT(0x7c6a5c,0.95,0,{flat:true}),
+      MAT(0xff8a3c,0.4,0.1,{emissive:0xff6a1e,ei:1.15}),6,1.25,node.id);
+    var crack=cyl(g,0.8,0.95,0.1,0,0.12,0,
+      MAT(0xff7a2e,0.4,0,{emissive:0xff5a14,ei:1.5}),16);
+    crack.castShadow=false;
+  }else if(type==="uraniumvein"){
+    ecoRockCluster(g,dead?gray:MAT(0x5c6c54,0.92,0.1,{flat:true}),
+      dead?null:MAT(0x7ee85a,0.35,0.15,{emissive:0x4ec82e,ei:1.25}),7,1.25,node.id);
+  }else if(type==="nanodeposit"){
+    ecoRockCluster(g,dead?gray:MAT(0x6c5c8c,0.6,0.3,{flat:true}),
+      dead?null:MAT(0xc89aff,0.3,0.25,{emissive:0xa86af0,ei:1.25}),7,1.25,node.id);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.05,8,32),
+      new THREE.MeshBasicMaterial({color:0xc89aff,transparent:true,opacity:0.55}));
+    ring.material.userData={unique:true};
+    ring.rotation.x=Math.PI/2;ring.position.y=0.55;g.add(ring);
+    g.userData.anim=[{obj:ring,kind:"spinZ",phase:0}];
+  }else if(type==="datanode"){
+    box(g,1.1,2.6,0.55,0,1.3,0,MAT(0x2c3c4c,0.4,0.6));
+    box(g,0.8,1.9,0.6,-1.15,0.95,0.5,MAT(0x34485c,0.4,0.6));
+    box(g,0.7,1.5,0.5,1.15,0.75,-0.45,MAT(0x2c3c4c,0.4,0.6));
+    for(var dI=0;dI<7;dI++){
+      var glyph=box(g,0.16+rng()*0.3,0.09,0.06,(rng()*0.7-0.35),0.55+dI*0.32,0.31,
+        MAT(0x5ce0ff,0.3,0.1,{emissive:0x2ec8f0,ei:1.5}));
+      glyph.castShadow=false;
+    }
+    sph(g,0.2,0,2.85,0,MAT(0x5ce0ff,0.3,0.1,{emissive:0x2ec8f0,ei:1.6}),10,8);
+  }
+  /* Icon-Schild + Highlight-Ring */
+  var label=textSprite(dead?"✕":def.icon,"rgba(24,28,18,0.88)","#f2ecd8",0.72);
+  label.position.set(0,3.55,0);
+  label.material.opacity=0.92;
+  g.add(label);g.userData.label=label;
+  var hl=new THREE.Mesh(new THREE.RingGeometry(0.9,1.0,40),
+    new THREE.MeshBasicMaterial({color:0x7ec850,transparent:true,opacity:0.85,
+      side:THREE.DoubleSide,depthWrite:false}));
+  hl.material.userData={unique:true};
+  hl.rotation.x=-Math.PI/2;hl.position.y=0.14;hl.scale.set(2.95,2.95,1);
+  hl.renderOrder=6;hl.visible=false;g.add(hl);g.userData.ring=hl;
+  return g;
+}
+function rebuildNodeMesh(node){
+  if(node.mesh)removeGroup(node.mesh);
+  node.mesh=buildNodeMesh(node);
+  placeMesh(node);
+  node.mesh.visible=!node.occupiedBy;
+  refreshNodeHighlights();
+}
+
+/* --- Arbeiter + Ressourcen-Stapel (sichtbarer Abbau) --- */
+function ecoWorker(parent,x,z,ry,era,toolKind){
+  var g=new THREE.Group();g.position.set(x,0.12,z);g.rotation.y=ry;parent.add(g);
+  var cloth=era===1?MAT(0x7a5c3a,0.92,0):era===2?MAT(0x6e4a3a,0.92,0):
+    era===3?MAT(0xd86a2e,0.85,0):era===4?MAT(0x2e4a5c,0.7,0.3):MAT(0x5c4a7a,0.6,0.3);
+  var legs=box(g,0.3,0.42,0.34,0,0.21,0,MAT(0x3c3428,0.92,0));
+  legs.castShadow=false;
+  var body=new THREE.Group();body.position.y=0.42;g.add(body);
+  box(body,0.34,0.52,0.4,0,0.26,0,cloth);
+  sph(body,0.17,0,0.72,0,ENEMY_MATS.skin,9,7);
+  if(era<=2){
+    cyl(body,0.29,0.31,0.07,0,0.86,0,MAT(0xc8a86a,0.92,0),10);
+    cyl(body,0.17,0.19,0.18,0,0.95,0,MAT(0xb8945c,0.92,0),10);
+  }else{
+    sph(body,0.2,0,0.8,0,MAT(era===3?0xf0c83c:0xd8dcd4,0.5,0.25),9,6).scale.y=0.72;
+  }
+  var arm=new THREE.Group();arm.position.set(0.1,0.46,0.24);body.add(arm);
+  box(arm,0.13,0.46,0.13,0.05,-0.2,0,cloth);
+  var arm2=new THREE.Group();arm2.position.set(0.1,0.46,-0.24);body.add(arm2);
+  box(arm2,0.13,0.46,0.13,0.05,-0.2,0,cloth);
+  if(toolKind==="pick"||toolKind==="axe"){
+    var handle=cyl(arm,0.03,0.035,0.78,0.32,-0.42,0,MAT(0x6a4e32,0.9,0),6);
+    handle.rotation.z=1.15;
+    if(toolKind==="pick"){
+      var pickHead=box(arm,0.62,0.07,0.07,0.62,-0.62,0,MAT(0x8a929c,0.35,0.85));
+      pickHead.rotation.z=-0.5;
+    }else{
+      box(arm,0.26,0.3,0.05,0.6,-0.6,0,MAT(0x9aa2ac,0.35,0.85));
+    }
+  }else if(toolKind==="saw"){
+    box(arm,0.85,0.14,0.04,0.5,-0.42,0,MAT(0xb8bec8,0.3,0.85));
+  }else if(toolKind==="scythe"){
+    var sh=cyl(arm,0.03,0.035,1.05,0.4,-0.45,0,MAT(0x6a4e32,0.9,0),6);
+    sh.rotation.z=0.9;
+    var blade=box(arm,0.7,0.05,0.14,0.85,-0.78,0,MAT(0xb8bec8,0.3,0.85));
+    blade.rotation.y=0.5;
+  }else if(toolKind==="shovel"){
+    var sh2=cyl(arm,0.03,0.035,0.85,0.35,-0.45,0,MAT(0x6a4e32,0.9,0),6);
+    sh2.rotation.z=1.0;
+    box(arm,0.3,0.36,0.05,0.68,-0.72,0,MAT(0x8a929c,0.4,0.8));
+  }
+  return{g:g,body:body,arm:arm,arm2:arm2,tool:toolKind,
+    phase:Math.random()*6.28,speed:toolKind==="saw"?3.4:2.5};
+}
+function ecoPile(parent,res,x,z){
+  var grp=new THREE.Group();grp.position.set(x,0.12,z);parent.add(grp);
+  var items=[],col=RES[res].color;
+  var spots=[[0,0],[0.55,0.2],[-0.5,0.3],[0.25,-0.5],[-0.35,-0.45],[0.6,-0.35],
+    [-0.65,-0.1],[0.1,0.6],[0.45,0.55],[-0.15,0.15]];
+  spots.forEach(function(p,i){
+    var it;
+    if(res==="wood"){
+      it=cyl(grp,0.16,0.16,1.05,p[0],0.18+(i>6?0.3:0),p[1],MAT(0x8a6a44,0.92,0,{map:woodTex}),8);
+      it.rotation.z=Math.PI/2;it.rotation.y=i*0.35;
+    }else if(res==="food"){
+      it=sph(grp,0.34,p[0],0.3+(i>6?0.42:0),p[1],MAT(0xd8b84e,0.92,0),8,6);
+      it.scale.y=0.85;
+    }else if(res==="oil"||res==="powder"){
+      it=cyl(grp,0.27,0.3,0.66,p[0],0.33+(i>7?0.66:0),p[1],
+        MAT(res==="oil"?0x2c343c:0x6e5234,0.6,0.4),10);
+    }else if(res==="energy"||res==="data"||res==="nano"||res==="uranium"||res==="elec"){
+      it=cone(grp,0.24,0.72,p[0],0.36+(i>6?0.5:0),p[1],
+        MAT(col,0.35,0.2,{emissive:col,ei:0.9}),6);
+    }else if(res==="iron"||res==="metal"){
+      it=box(grp,0.72,0.2,0.3,p[0],0.14+(i%3)*0.21,p[1],MAT(col,0.35,0.85),i*0.4);
+    }else{
+      it=new THREE.Mesh(new THREE.DodecahedronGeometry(0.34,0),
+        MAT(0xa8a294,0.95,0,{flat:true}));
+      it.position.set(p[0],0.26+(i>6?0.44:0),p[1]);
+      it.rotation.set(i,i*1.7,i*0.6);it.castShadow=true;grp.add(it);
+    }
+    it.visible=false;items.push(it);
+  });
+  return{grp:grp,items:items,shown:-1};
+}
+function setPileLevel(pile,frac){
+  var n=Math.round(clamp(frac,0,1)*pile.items.length);
+  if(n===pile.shown)return;
+  pile.shown=n;
+  pile.items.forEach(function(it,i){it.visible=i<n;});
+}
+
+/* --- Abbaugebäude-Modelle (Era-Morphing über Material + Anbauten) --- */
+function animPush(g,obj,kind){
+  if(!g.userData.anim)g.userData.anim=[];
+  g.userData.anim.push({obj:obj,kind:kind,phase:Math.random()*6.28,
+    baseZ:obj.rotation.z,baseY:obj.position.y,baseX:obj.rotation.x});
+}
+function ecoHut(g,x,z,era,scale){
+  var m=eraMats(era),s=scale||1;
+  box(g,1.5*s,1.05*s,1.25*s,x,0.12+0.52*s,z,era<=2?m.wood:m.hull);
+  var roof=pitchedRoof(g,1.75*s,1.5*s,0.62*s,x,0.12+1.05*s,z,
+    era===1?m.roof:(era===2?MAT(0x8a5a3c,0.9,0):m.roof),0);
+  box(g,0.42*s,0.72*s,0.08,x,0.48*s,z+0.65*s,m.darkWood);
+  var win=box(g,0.3*s,0.3*s,0.06,x+0.42*s,0.78*s,z+0.64*s,
+    MAT(0xffd98a,0.4,0.1,{emissive:era>=4?ERAS[era].trim:0xffb84e,ei:1.0}));
+  win.castShadow=false;
+  return roof;
+}
+function buildEcoMesh(b){
+  var era=G.hq.era,m=eraMats(era),type=b.type,def=ECO_DEFS[type];
+  var g=new THREE.Group();
+  g.userData.workers=[];g.userData.anim=[];
+  var platMat=era<=2?MAT(0xb8a678,0.97,0):era===3?MAT(0x9aa08e,0.95,0):m.hull2;
+  var plat=box(g,3.85,0.22,3.85,0,0.11,0,platMat);plat.castShadow=false;
+  var pile=ecoPile(g,def.res,1.08,1.08);
+  g.userData.pile=pile;
+  g.userData.work={x:0,y:0.8,z:-0.6,color:RES[def.res].color};
+  var workerTool="pick";
+  if(type==="quarry"){
+    ecoRockCluster(g,MAT(0xa8a294,0.95,0,{flat:true}),null,6,0.95,b.id)
+      .forEach(function(c){c.position.z-=0.85;});
+    /* Holzgerüst + Kran mit hängendem Steinblock */
+    [[-1.35,-0.15],[1.35,-0.15]].forEach(function(p){
+      cyl(g,0.09,0.11,2.7,p[0],1.45,p[1],m.darkWood,7);
+    });
+    var beam=box(g,3.0,0.16,0.16,0,2.82,-0.15,m.darkWood);
+    var crane=new THREE.Group();crane.position.set(0.55,2.78,-0.15);g.add(crane);
+    cyl(crane,0.025,0.025,1.25,0,-0.62,0,MAT(0x3c3428,0.9,0),5);
+    var block=new THREE.Mesh(new THREE.DodecahedronGeometry(0.42,0),
+      MAT(0xb0a894,0.95,0,{flat:true}));
+    block.position.y=-1.5;block.castShadow=true;crane.add(block);
+    animPush(g,crane,"sway");
+    ecoHut(g,-1.25,1.25,era,0.82);
+    g.userData.work={x:0,y:0.9,z:-1.15,color:0xcac2ae};
+  }else if(type==="lumber"){
+    ecoTree(g,-1.25,-1.15,1.0,true);ecoTree(g,0.15,-1.35,0.9,false);
+    ecoTree(g,1.3,-1.0,0.8,true);
+    /* Sägebank mit Stamm */
+    box(g,1.7,0.14,0.6,-0.35,0.62,0.15,m.darkWood);
+    [[-1.05,0.15],[0.35,0.15]].forEach(function(p){
+      box(g,0.14,0.55,0.55,p[0],0.38,p[1],m.darkWood);
+    });
+    var log=cyl(g,0.21,0.21,1.55,-0.35,0.88,0.15,MAT(0x8a6a44,0.92,0,{map:woodTex}),9);
+    log.rotation.z=Math.PI/2;
+    cyl(g,0.3,0.34,0.5,1.15,0.37,0.35,MAT(0xa8845c,0.95,0),9);
+    ecoHut(g,-1.3,1.3,era,0.8);
+    workerTool="saw";
+    g.userData.work={x:-0.35,y:0.95,z:0.15,color:0xc98d54};
+  }else if(type==="farm"){
+    for(var row=0;row<4;row++){
+      box(g,2.5,0.14,0.36,0.35,0.2,-1.25+row*0.62,MAT(0x6e5234,0.97,0)).castShadow=false;
+      for(var wI=0;wI<6;wI++){
+        var wheat=cone(g,0.13,0.74,-0.75+wI*0.45,0.58,-1.25+row*0.62,
+          MAT(row%2?0xe0c84e:0x9ab84e,0.9,0,{flat:true}),6);
+        wheat.castShadow=false;
+      }
+    }
+    ecoHut(g,-1.3,1.15,era,1.0);
+    /* Windrad / später Solarpanel */
+    if(era<=2){
+      cyl(g,0.07,0.1,2.5,1.45,1.35,-1.35,m.darkWood,7);
+      var blades=new THREE.Group();blades.position.set(1.45,2.55,-1.15);g.add(blades);
+      for(var bl=0;bl<4;bl++){
+        var blade=box(blades,0.3,1.05,0.05,0,0.55,0,MAT(0xe8e0cc,0.9,0));
+        var holder=new THREE.Group();holder.rotation.z=bl*Math.PI/2;
+        blades.remove(blade);holder.add(blade);blades.add(holder);
+      }
+      animPush(g,blades,"spinZ");
+    }else{
+      var panel=box(g,1.5,0.08,1.0,1.35,0.85,-1.3,MAT(0x2c4a6c,0.3,0.6));
+      panel.rotation.x=-0.5;
+      cyl(g,0.06,0.08,0.8,1.35,0.4,-1.3,m.dark,6);
+    }
+    workerTool="scythe";
+    g.userData.work={x:0.35,y:0.7,z:-0.6,color:0xe0c84e};
+  }else if(type==="ironmine"||type==="metalmine"||type==="uranmine"){
+    var rockMat=type==="ironmine"?MAT(0x8a6a52,0.94,0,{flat:true}):
+      type==="metalmine"?MAT(0x6c7a88,0.8,0.35,{flat:true}):MAT(0x5c6c54,0.92,0.1,{flat:true});
+    var accent=type==="ironmine"?MAT(0xb87333,0.45,0.75):
+      type==="metalmine"?MAT(0xb8c8d4,0.3,0.9):
+      MAT(0x7ee85a,0.35,0.15,{emissive:0x4ec82e,ei:1.25});
+    ecoRockCluster(g,rockMat,accent,6,0.95,b.id+7)
+      .forEach(function(c){c.position.z-=0.9;});
+    /* Mineneingang + Schienen + Lore */
+    box(g,1.15,1.35,0.35,-0.85,0.8,-0.55,m.darkWood);
+    box(g,0.8,1.0,0.4,-0.85,0.62,-0.5,MAT(0x14100c,0.98,0));
+    [-0.18,0.18].forEach(function(off){
+      var rail=box(g,0.07,0.06,2.1,-0.85+off,0.26,0.75,MAT(0x8a929c,0.35,0.85));
+      rail.castShadow=false;
+    });
+    var cart=new THREE.Group();cart.position.set(-0.85,0.3,0.95);g.add(cart);
+    box(cart,0.72,0.42,0.95,0,0.32,0,era<=2?m.darkWood:m.hull2);
+    var load=new THREE.Mesh(new THREE.DodecahedronGeometry(0.34,0),accent);
+    load.position.y=0.62;load.castShadow=true;cart.add(load);
+    [[-0.3,-0.32],[0.3,-0.32],[-0.3,0.32],[0.3,0.32]].forEach(function(p){
+      var wh=cyl(cart,0.15,0.15,0.08,p[0],0.05,p[1],m.dark,9);
+      wh.rotation.z=Math.PI/2;
+    });
+    animPush(g,cart,"cartSlide");
+    if(era>=4){
+      /* Bohrturm mit rotierendem Bohrer */
+      cyl(g,0.09,0.12,2.9,1.3,1.55,-1.1,m.hull2,7);
+      box(g,1.1,0.18,0.5,0.85,2.95,-1.1,m.hull);
+      var drill=cyl(g,0.13,0.03,1.5,0.45,1.55,-1.1,m.steel,8);
+      animPush(g,drill,"drill");
+      var strip=box(g,0.08,2.2,0.08,1.3,1.5,-0.82,m.trim);strip.castShadow=false;
+    }else{
+      ecoHut(g,1.3,1.3,era,0.8);
+      cyl(g,0.16,0.2,1.15,1.62,1.55,0.95,MAT(0x8a5a44,0.9,0),8);
+      g.userData.smoke={x:1.62,y:2.25,z:0.95};
+    }
+    g.userData.work={x:-0.2,y:0.9,z:-1.1,color:RES[def.res].color};
+  }else if(type==="powdermill"){
+    ecoHut(g,-0.85,-0.75,era,1.15);
+    /* Wasserrad */
+    var wheelG=new THREE.Group();wheelG.position.set(0.55,1.05,-0.75);g.add(wheelG);
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.09,8,20),m.darkWood);
+    rim.castShadow=true;wheelG.add(rim);
+    for(var spI=0;spI<6;spI++){
+      var spoke=box(wheelG,0.1,1.6,0.08,0,0,0,m.darkWood);
+      spoke.rotation.z=spI*Math.PI/3;
+    }
+    wheelG.rotation.y=Math.PI/2;
+    animPush(g,wheelG,"spinX");
+    ecoRockCluster(g,MAT(0xb8b0a0,0.95,0,{flat:true}),
+      MAT(0xf2ead2,0.6,0.1,{emissive:0xd8cba0,ei:0.35}),4,0.7,b.id+3)
+      .forEach(function(c){c.position.x+=1.15;c.position.z+=0.9;});
+    workerTool="shovel";
+    g.userData.work={x:1.0,y:0.7,z:0.7,color:0xe8e0cc};
+  }else if(type==="oilpump"){
+    /* Pumpjack (nickt) + Tanks */
+    var jack=new THREE.Group();jack.position.set(-0.55,1.55,-0.7);g.add(jack);
+    box(jack,2.3,0.22,0.3,0,0,0,MAT(0xc8732e,0.55,0.5));
+    var horse=box(jack,0.55,0.85,0.34,1.25,-0.3,0,MAT(0xa85c28,0.55,0.5));
+    horse.rotation.z=0.35;
+    box(jack,0.7,0.6,0.5,-1.2,-0.25,0,MAT(0x4a4a52,0.6,0.5));
+    animPush(g,jack,"nod");
+    cyl(g,0.09,0.13,1.55,-0.55,0.85,-0.7,MAT(0x6c6c74,0.5,0.6),8);
+    cyl(g,0.07,0.07,1.5,0.75,0.85,-0.7,MAT(0x3c3c44,0.45,0.65),8);
+    cyl(g,0.62,0.62,1.25,1.25,0.75,0.55,MAT(0xd8dcd4,0.45,0.4),14);
+    cyl(g,0.48,0.48,1.0,0.25,0.62,1.15,MAT(0xb8bec4,0.45,0.4),12);
+    var pipe=cyl(g,0.07,0.07,1.9,0.45,0.35,-0.05,MAT(0x8a929c,0.35,0.8),7);
+    pipe.rotation.z=Math.PI/2;pipe.rotation.y=0.6;
+    ecoHut(g,-1.35,1.3,era,0.78);
+    workerTool="shovel";
+    g.userData.work={x:0.75,y:0.6,z:-0.7,color:0x2c2c34};
+  }else if(type==="elecfab"){
+    ecoRockCluster(g,MAT(0x8a9a94,0.9,0.1,{flat:true}),
+      MAT(0x3ec8a8,0.35,0.2,{emissive:0x2ea888,ei:0.9}),5,0.85,b.id+5)
+      .forEach(function(c){c.position.z-=0.95;});
+    ecoHut(g,-1.15,0.95,era,1.0);
+    cyl(g,0.04,0.06,2.1,1.45,1.15,0.6,m.dark,6);
+    var dish=sph(g,0.42,1.45,2.3,0.6,MAT(0xd8dcd4,0.4,0.5),12,7);
+    dish.scale.set(1,0.45,1);dish.rotation.x=0.7;
+    animPush(g,dish,"sway");
+    g.userData.work={x:0,y:0.9,z:-1.1,color:0x3ec8a8};
+  }else if(type==="powerplant"){
+    if(era===5){
+      cyl(g,1.05,1.3,0.5,-0.4,0.37,-0.6,m.hull2,14);
+      var orb=sph(g,0.62,-0.4,1.55,-0.6,
+        MAT(0xffd76a,0.3,0.1,{emissive:0xffb82e,ei:1.7}),16,12);
+      animPush(g,orb,"pulse");
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(1.0,0.06,8,32),m.trim);
+      ring.position.set(-0.4,1.55,-0.6);ring.rotation.x=Math.PI/2.4;g.add(ring);
+      animPush(g,ring,"spinZ");
+      ecoHut(g,1.25,1.2,era,0.85);
+    }else{
+      ecoRockCluster(g,MAT(0x7c6a5c,0.95,0,{flat:true}),
+        MAT(0xff8a3c,0.4,0.1,{emissive:0xff6a1e,ei:1.1}),4,0.8,b.id+9)
+        .forEach(function(c){c.position.z-=1.0;});
+      ecoHut(g,-1.1,0.7,era,1.05);
+      var tower=cyl(g,0.55,0.78,2.3,1.25,1.27,-0.55,MAT(0xc8c8c0,0.85,0.1),14);
+      cyl(g,0.6,0.55,0.22,1.25,2.5,-0.55,MAT(0xa8a8a0,0.85,0.1),14);
+      g.userData.smoke={x:1.25,y:2.75,z:-0.55,steam:true};
+    }
+    workerTool="shovel";
+    g.userData.work={x:-0.4,y:1.0,z:-0.8,color:0xffd76a};
+  }else if(type==="nanofab"){
+    ecoRockCluster(g,MAT(0x6c5c8c,0.6,0.3,{flat:true}),
+      MAT(0xc89aff,0.3,0.25,{emissive:0xa86af0,ei:1.3}),5,0.85,b.id+11)
+      .forEach(function(c){c.position.z-=1.0;});
+    var dome=sph(g,1.05,-0.95,0.35,0.75,m.hull,16,10);
+    dome.scale.y=0.78;
+    var orb2=sph(g,0.34,-0.95,1.65,0.75,m.trim,12,9);
+    animPush(g,orb2,"bob");
+    addOrbiters(g,1.65,1.35,m.trim,3);
+    g.children[g.children.length-1].position.x=-0.95;
+    g.children[g.children.length-1].position.z=0.75;
+    g.userData.work={x:0,y:1.0,z:-1.15,color:0xc89aff};
+  }else if(type==="datacenter"){
+    box(g,1.15,2.5,0.6,-0.75,1.37,-0.85,MAT(0x2c3c4c,0.4,0.6));
+    box(g,0.9,1.9,0.55,0.55,1.07,-1.0,MAT(0x34485c,0.4,0.6));
+    for(var dI=0;dI<6;dI++){
+      var glyph=box(g,0.2+((dI*37)%3)*0.16,0.09,0.06,-0.95+(dI%2)*0.4,0.6+dI*0.36,-0.53,
+        MAT(0x5ce0ff,0.3,0.1,{emissive:0x2ec8f0,ei:1.5}));
+      glyph.castShadow=false;
+    }
+    cyl(g,0.05,0.08,2.6,1.4,1.42,0.35,m.dark,6);
+    var dish2=sph(g,0.55,1.4,2.85,0.35,MAT(0xd8dcd4,0.4,0.5),14,8);
+    dish2.scale.set(1,0.42,1);dish2.rotation.x=0.65;
+    animPush(g,dish2,"sway");
+    ecoHut(g,-1.3,1.25,era,0.8);
+    g.userData.work={x:-0.4,y:1.4,z:-0.7,color:0x5ce0ff};
+  }
+  /* Arbeiter (sichtbarer Abbau) */
+  var spots=type==="farm"?[[0.0,-0.35,0.4],[0.85,-0.95,-0.4]]:
+    type==="lumber"?[[-0.35,0.85,3.14],[1.15,1.05,-2.2]]:
+    [[-0.45,-0.35,3.5],[0.55,-0.3,-2.6]];
+  if(era<=3){
+    spots.forEach(function(p){
+      g.userData.workers.push(ecoWorker(g,p[0],p[1],p[2],era,workerTool));
+    });
+  }else{
+    g.userData.workers.push(ecoWorker(g,spots[0][0],spots[0][1],spots[0][2],era,"shovel"));
+    /* Schwebende Arbeitsdrohne */
+    var drone=new THREE.Group();drone.position.set(0.7,1.7,-0.7);g.add(drone);
+    sph(drone,0.24,0,0,0,m.hull,10,8);
+    sph(drone,0.11,0,-0.16,0,m.trim,8,6);
+    var dring=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.035,7,20),m.trim);
+    dring.rotation.x=Math.PI/2;drone.add(dring);
+    animPush(g,drone,"bob");
+    animPush(g,dring,"spinZ");
+  }
+  /* Fahne in Ressourcenfarbe */
+  cityFlag(g,-1.7,0.12,1.7,RES[def.res].color,0.62);
+  return g;
+}
+function buildStorageMesh(s){
+  var era=G.hq.era,m=eraMats(era),g=new THREE.Group();
+  g.userData.anim=[];g.userData.workers=[];
+  var plat=box(g,3.9,0.22,3.9,0,0.11,0,era<=2?MAT(0xb8a678,0.97,0):MAT(0x9aa08e,0.95,0));
+  plat.castShadow=false;
+  if(era<=2){
+    /* Scheune / Vorratslager aus Holz und Stein */
+    box(g,2.7,1.9,2.3,-0.25,1.07,-0.35,era===1?m.wood:m.stone);
+    pitchedRoof(g,3.15,2.75,1.05,-0.25,2.02,-0.35,era===1?m.roof:MAT(0x8a5a3c,0.9,0),0);
+    box(g,1.25,1.45,0.1,-0.25,0.85,0.83,m.darkWood);
+    var brace=box(g,1.5,0.14,0.06,-0.25,0.85,0.9,m.wood);brace.rotation.z=0.72;
+    var brace2=box(g,1.5,0.14,0.06,-0.25,0.85,0.9,m.wood);brace2.rotation.z=-0.72;
+    var win=box(g,0.4,0.4,0.07,-0.25,1.72,0.83,
+      MAT(0xffd98a,0.4,0.1,{emissive:0xffb84e,ei:1.0}));
+    win.castShadow=false;
+  }else if(era===3){
+    box(g,3.0,2.0,2.5,-0.2,1.12,-0.35,m.hull);
+    var roof3=box(g,3.3,0.22,2.85,-0.2,2.28,-0.35,m.roof);roof3.rotation.z=0.06;
+    for(var dI=0;dI<4;dI++)
+      box(g,1.5,0.16,0.07,-0.2,0.45+dI*0.42,0.93,MAT(0x8a929c,0.4,0.7));
+    cyl(g,0.05,0.07,1.7,1.35,3.0,-1.2,m.dark,6);
+    sph(g,0.1,1.35,3.9,-1.2,MAT(0xff5a4e,0.4,0,{emissive:0xff2a1e,ei:1.3}),8,6);
+  }else{
+    box(g,3.0,2.1,2.5,-0.2,1.17,-0.35,m.hull);
+    box(g,3.3,0.24,2.85,-0.2,2.34,-0.35,m.hull2);
+    var strip=box(g,3.02,0.12,2.52,-0.2,1.95,-0.35,m.trim);strip.castShadow=false;
+    box(g,1.6,1.5,0.09,-0.2,0.9,0.93,m.hull2);
+    var glowDoor=box(g,1.6,0.1,0.06,-0.2,1.68,0.98,m.trim);glowDoor.castShadow=false;
+    var pad=new THREE.Mesh(new THREE.RingGeometry(0.62,0.78,28),
+      new THREE.MeshBasicMaterial({color:ERAS[era].trim,transparent:true,opacity:0.7,
+        side:THREE.DoubleSide,depthWrite:false}));
+    pad.material.userData={unique:true};
+    pad.rotation.x=-Math.PI/2;pad.position.set(1.25,0.26,1.25);g.add(pad);
+    if(era===5){
+      var dome=sph(g,1.15,-0.2,2.45,-0.35,m.hull,16,10);dome.scale.y=0.62;
+      addOrbiters(g,3.35,1.5,m.trim,3);
+      g.children[g.children.length-1].position.x=-0.2;
+      g.children[g.children.length-1].position.z=-0.35;
+    }
+  }
+  /* Stapel: Kisten, Fässer, Säcke (Abladestelle vorne rechts) */
+  var crateSpots=[[1.25,0.55],[1.7,1.05],[0.85,1.25],[1.3,1.5]];
+  crateSpots.forEach(function(p,i){
+    box(g,0.62,0.62,0.62,p[0],0.43+(i===3?0.62:0),p[1],
+      i%2?MAT(0xa8845c,0.92,0,{map:woodTex}):MAT(0x8a6a44,0.92,0,{map:woodTex}),i*0.3);
+  });
+  cyl(g,0.3,0.34,0.72,-1.5,0.48,1.25,MAT(0x6e5234,0.92,0,{map:woodTex}),10);
+  cyl(g,0.3,0.34,0.72,-0.85,0.48,1.45,MAT(0x7a5a36,0.92,0,{map:woodTex}),10);
+  sph(g,0.36,0.15,0.42,1.5,MAT(0xd8b84e,0.92,0),8,6).scale.y=0.85;
+  /* Rampe zur Abladestelle */
+  var ramp=box(g,1.5,0.12,1.1,0.55,0.18,1.95,era<=2?m.wood:m.hull2);
+  ramp.rotation.x=0.14;
+  cityFlag(g,-1.75,0.12,-1.75,era<=2?0x2e5aa8:ERAS[era].trim,0.85);
+  var sign=textSprite("📦","rgba(24,28,18,0.88)","#f2ecd8",0.8);
+  sign.position.set(0,3.85,0);g.add(sign);
+  return g;
+}
+
+/* --- Gebäude erstellen / freigeben --- */
+function ecoMaxHp(type){return Math.round(ECO_DEFS[type].hp*(1+(G.hq.era-1)*0.35));}
+function createEcoBuilding(node,invested){
+  var type=RES_BUILDING[NODE_TYPES[node.type].res];
+  var b={id:nextId++,kind:"eco",type:type,node:node,slot:node.slot,
+    cx:node.cx,cy:node.cy,x:node.x,y:node.y,hp:ecoMaxHp(type),maxHp:ecoMaxHp(type),
+    invested:invested||0,stock:0,flash:0,smokeT:0,partT:Math.random()*0.3,
+    warnedPath:false,depletedWarned:false};
+  for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)G.occ[key(node.cx+dx,node.cy+dy)]=b;
+  node.occupiedBy=b;
+  if(node.mesh)node.mesh.visible=false;
+  b.mesh=buildEcoMesh(b);placeMesh(b);
+  attachHpBar(b,3.7,1.15);
+  G.eco.push(b);
+  refreshNodeHighlights();
+  return b;
+}
+function createStorage(cx,cy,invested){
+  var s={id:nextId++,kind:"storage",type:"storage",cx:cx,cy:cy,x:cx+1,y:cy+1,
+    hp:ecoMaxHp("storage"),maxHp:ecoMaxHp("storage"),invested:invested||0,
+    flash:0,smokeT:0};
+  for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)G.occ[key(cx+dx,cy+dy)]=s;
+  s.mesh=buildStorageMesh(s);placeMesh(s);
+  attachHpBar(s,4.3,1.3);
+  G.storages.push(s);
+  return s;
+}
+function rebuildEcoMesh(b){
+  if(b.mesh)removeGroup(b.mesh);
+  b.mesh=buildEcoMesh(b);placeMesh(b);
+  attachHpBar(b,3.7,1.15);
+  setPileLevel(b.mesh.userData.pile,b.stock/(LOAD_SIZE[G.hq.era]*1.6));
+}
+function rebuildStorageMesh(s){
+  if(s.mesh)removeGroup(s.mesh);
+  s.mesh=buildStorageMesh(s);placeMesh(s);
+  attachHpBar(s,4.3,1.3);
+}
+function freeEcoBuilding(b){
+  /* Vorkommen wird wieder frei (Restmenge bleibt), Karren liefern noch ab */
+  if(b.node){b.node.occupiedBy=null;rebuildNodeMesh(b.node);}
+  G.carriers.forEach(function(c){
+    if(c.building===b){
+      if(c.state==="return"||c.state==="waitReturn"){c.dead=true;removeGroup(c.mesh);}
+      else c.orphan=true;
+    }
+  });
+}
+function freeStorage(s){
+  G.carriers.forEach(function(c){
+    if(c.target===s&&(c.state==="go"||c.state==="wait")){
+      c.target=deliveryTargetFor(c.x,c.y);
+      c.path=null;c.state="wait";c.retryT=0.1;
+    }
+  });
+}
+function deliveryTargetFor(x,y){
+  var best=null,bd=1e9;
+  G.storages.forEach(function(s){
+    var d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s;}
+  });
+  return best||G.hq;
+}
+function carriersOf(b){
+  var n=0;
+  G.carriers.forEach(function(c){if(c.building===b&&!c.dead)n++;});
+  return n;
+}
+
+/* --- Transport-Modelle: Karren -> Wagen -> LKW -> Hover -> Drohne --- */
+function carrierWheel(parent,x,y,z,r,mat){
+  var pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);
+  var w=cyl(pivot,r,r,0.11,0,0,0,mat,14);w.rotation.x=Math.PI/2;
+  var hub=cyl(pivot,r*0.32,r*0.32,0.16,0,0,0,MAT(0x6a4e32,0.9,0),8);
+  hub.rotation.x=Math.PI/2;
+  for(var i=0;i<3;i++){
+    var spoke=box(pivot,r*1.8,0.07,0.06,0,0,0,MAT(0x8a6a44,0.9,0));
+    spoke.rotation.z=i*Math.PI/3;
+  }
+  return pivot;
+}
+function carrierHorse(parent,x,era){
+  var g=new THREE.Group();g.position.set(x,0,0);parent.add(g);
+  var coat=era===1?MAT(0x6e4a30,0.92,0):MAT(0x4c3a2c,0.92,0);
+  var body=box(g,1.25,0.62,0.52,0,1.02,0,coat);
+  body.scale.set(1,1,1);
+  var neck=box(g,0.62,0.34,0.3,0.78,1.32,0,coat);neck.rotation.z=-0.65;
+  var head=box(g,0.58,0.28,0.28,1.12,1.52,0,coat);head.rotation.z=-0.25;
+  cone(g,0.07,0.22,0.92,1.78,-0.1,coat,5);
+  cone(g,0.07,0.22,0.92,1.78,0.1,coat,5);
+  var mane=box(g,0.7,0.16,0.1,0.72,1.52,0,MAT(0x2e2118,0.95,0));mane.rotation.z=-0.65;
+  var tail=box(g,0.5,0.13,0.13,-0.78,1.05,0,MAT(0x2e2118,0.95,0));tail.rotation.z=0.7;
+  box(g,0.5,0.14,0.58,-0.05,1.4,0,era===1?MAT(0x2e5aa8,0.85,0):MAT(0x7a3a2e,0.85,0));
+  var legs=[];
+  [[0.45,-0.18],[0.45,0.18],[-0.45,-0.18],[-0.45,0.18]].forEach(function(p){
+    var pivot=new THREE.Group();pivot.position.set(p[0],0.78,p[1]);g.add(pivot);
+    box(pivot,0.15,0.78,0.15,0,-0.39,0,coat);
+    box(pivot,0.19,0.1,0.17,0.02,-0.76,0,MAT(0x2e2118,0.9,0));
+    legs.push(pivot);
+  });
+  return{g:g,legs:legs};
+}
+function buildCarrierMesh(era,res){
+  var m=eraMats(era),g=new THREE.Group();
+  var parts={wheels:[],legs:[],rotors:[],loadGrp:null};
+  g.userData.parts=parts;
+  var pile;
+  if(era===1||era===2){
+    var big=era===2;
+    var bedY=big?0.92:0.82,bedL=big?2.3:1.95;
+    box(g,bedL,0.16,1.25,-0.55,bedY,0,m.wood);
+    [-0.6,0.6].forEach(function(z){
+      box(g,bedL,0.42,0.09,-0.55,bedY+0.28,z,m.darkWood);
+    });
+    box(g,0.09,0.42,1.25,-0.55-bedL/2,bedY+0.28,0,m.darkWood);
+    if(big){
+      /* Plane über dem Wagen */
+      var cover=sph(g,1.05,-0.75,bedY+0.42,0,MAT(0xe0d4b8,0.92,0),12,8);
+      cover.scale.set(1.05,0.62,0.62);
+      parts.wheels.push(carrierWheel(g,-1.35,0.52,-0.68,0.52,m.darkWood));
+      parts.wheels.push(carrierWheel(g,-1.35,0.52,0.68,0.52,m.darkWood));
+      parts.wheels.push(carrierWheel(g,0.25,0.4,-0.68,0.4,m.darkWood));
+      parts.wheels.push(carrierWheel(g,0.25,0.4,0.68,0.4,m.darkWood));
+    }else{
+      parts.wheels.push(carrierWheel(g,-0.95,0.58,-0.68,0.58,m.darkWood));
+      parts.wheels.push(carrierWheel(g,-0.95,0.58,0.68,0.58,m.darkWood));
+      box(g,0.5,0.1,0.9,0.55,0.72,0,m.darkWood);
+    }
+    [-0.42,0.42].forEach(function(z){
+      var shaft=box(g,1.7,0.08,0.08,1.15,0.85,z,m.darkWood);
+      shaft.rotation.z=0.05;
+    });
+    var horse=carrierHorse(g,2.15,era);
+    parts.legs=horse.legs;
+    var driver=miniFigure(g,0.62,bedY+0.1,0.25,era,null);
+    driver.scale.setScalar(0.92);
+    pile=ecoPile(g,res,-0.85,0);
+    pile.grp.position.y=bedY+0.1;pile.grp.scale.setScalar(0.78);
+    setPileLevel(pile,1);parts.loadGrp=pile.grp;
+  }else if(era===3){
+    box(g,2.5,0.5,1.35,-0.75,0.78,0,m.hull2);
+    box(g,2.5,0.55,0.09,-0.75,1.28,-0.64,m.hull);
+    box(g,2.5,0.55,0.09,-0.75,1.28,0.64,m.hull);
+    box(g,0.09,0.55,1.35,-2.0,1.28,0,m.hull);
+    box(g,1.15,0.95,1.3,1.15,1.05,0,m.hull);
+    var shield=box(g,0.1,0.55,1.1,1.68,1.32,0,ENEMY_MATS.glass);
+    shield.rotation.z=-0.18;
+    box(g,0.55,0.42,1.25,1.85,0.72,0,m.hull);
+    [-0.45,0.45].forEach(function(z){
+      var lamp=sph(g,0.11,2.14,0.78,z,MAT(0xffe2a8,0.35,0.1,
+        {emissive:0xffc46a,ei:1.2}),8,6);
+      lamp.castShadow=false;
+    });
+    [[-1.45,-0.7],[-1.45,0.7],[1.25,-0.7],[1.25,0.7]].forEach(function(p){
+      parts.wheels.push(carrierWheel(g,p[0],0.44,p[1],0.44,MAT(0x242428,0.85,0.1)));
+    });
+    pile=ecoPile(g,res,-0.85,0);
+    pile.grp.position.y=1.05;pile.grp.scale.setScalar(0.85);
+    setPileLevel(pile,1);parts.loadGrp=pile.grp;
+  }else if(era===4){
+    var hull=box(g,3.1,0.55,1.5,0,0.72,0,m.hull);
+    var nose=cone(g,0.75,1.1,1.95,0.72,0,m.hull2,4);
+    nose.rotation.z=-Math.PI/2;nose.rotation.y=Math.PI/4;nose.scale.z=0.95;
+    box(g,1.0,0.62,1.25,1.05,1.28,0,m.hull2);
+    var glass=box(g,0.5,0.4,1.05,1.42,1.38,0,MAT(0x9fe8ff,0.2,0.4,
+      {emissive:0x5ce0ff,ei:0.7}));
+    glass.rotation.z=-0.25;
+    [-0.62,0.62].forEach(function(z){
+      var pad=box(g,2.5,0.14,0.34,-0.1,0.32,z,m.trim);pad.castShadow=false;
+    });
+    var strip=box(g,3.12,0.1,1.52,0,1.02,0,m.trim);strip.castShadow=false;
+    pile=ecoPile(g,res,-0.95,0);
+    pile.grp.position.y=1.02;pile.grp.scale.setScalar(0.85);
+    setPileLevel(pile,1);parts.loadGrp=pile.grp;
+  }else{
+    sph(g,0.55,0,0,0,m.hull,14,10).scale.set(1.35,0.72,1);
+    sph(g,0.2,0.62,-0.08,0,m.trim,10,8);
+    [[-0.75,-0.75],[0.75,-0.75],[-0.75,0.75],[0.75,0.75]].forEach(function(p){
+      var arm=box(g,0.85,0.09,0.12,p[0]*0.62,0.14,p[1]*0.62,m.hull2);
+      arm.rotation.y=-Math.atan2(p[1],p[0]);
+      var rotor=new THREE.Group();rotor.position.set(p[0],0.3,p[1]);g.add(rotor);
+      var disc=cyl(rotor,0.42,0.42,0.03,0,0,0,
+        MAT(0xd8a6ff,0.4,0.2,{emissive:0xc07af0,ei:0.55}),18);
+      disc.castShadow=false;
+      box(rotor,0.8,0.04,0.11,0,0.03,0,m.hull2);
+      parts.rotors.push(rotor);
+    });
+    [-0.3,0.3].forEach(function(z){
+      var cable=cyl(g,0.025,0.025,1.05,0,-0.85,z,m.dark,5);
+      cable.castShadow=false;
+    });
+    box(g,1.25,0.75,0.95,0,-1.65,0,m.hull2);
+    var cstrip=box(g,1.27,0.12,0.97,0,-1.42,0,m.trim);cstrip.castShadow=false;
+    pile=ecoPile(g,res,0,0);
+    pile.grp.position.y=-1.28;pile.grp.scale.setScalar(0.62);
+    setPileLevel(pile,1);parts.loadGrp=pile.grp;
+  }
+  return g;
+}
+
+/* --- Wegfindung für Transporte (A*, weicht Mauern/Gebäuden aus) --- */
+function carrierPassable(cx,cy,target,home){
+  if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return false;
+  var occ=G.occ[key(cx,cy)];
+  if(!occ)return true;
+  return occ===target||occ===home;
+}
+function carrierLineFree(x1,y1,x2,y2,target,home){
+  var d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/0.35));
+  for(var i=1;i<steps;i++){
+    var f=i/steps,cx=Math.floor(x1+(x2-x1)*f),cy=Math.floor(y1+(y2-y1)*f);
+    if(!carrierPassable(cx,cy,target,home))return false;
+  }
+  return true;
+}
+function findCarrierPath(c,target,home){
+  var era=G.hq.era;
+  var approach=function(fromX,fromY){
+    var dx=fromX-target.x,dy=fromY-target.y,l=Math.hypot(dx,dy)||1;
+    return{x:target.x+dx/l*1.75,y:target.y+dy/l*1.75};
+  };
+  if(era>=5)return[approach(c.x,c.y)];
+  var sx=clamp(Math.floor(c.x),0,COLS-1),sy=clamp(Math.floor(c.y),0,ROWS-1);
+  function isGoal(cx,cy){
+    /* Ziel: direkt am Gebäude (orthogonal angrenzend oder darauf) –
+       eine geschlossene Mauer darum blockiert den Transport wirklich */
+    var inX=cx>=target.cx&&cx<target.cx+2,inY=cy>=target.cy&&cy<target.cy+2;
+    return (inX&&inY)||(inY&&(cx===target.cx-1||cx===target.cx+2))||
+      (inX&&(cy===target.cy-1||cy===target.cy+2));
+  }
+  if(isGoal(sx,sy))return[approach(c.x,c.y)];
+  var open=[],gScore={},came={},closed={};
+  function push(item){
+    open.push(item);var i=open.length-1;
+    while(i>0){var p=(i-1)>>1;if(open[p][0]<=open[i][0])break;
+      var t=open[p];open[p]=open[i];open[i]=t;i=p;}
+  }
+  function pop(){
+    var top=open[0],last=open.pop();
+    if(open.length){
+      open[0]=last;var i=0;
+      for(;;){
+        var l=i*2+1,r=l+1,best=i;
+        if(l<open.length&&open[l][0]<open[best][0])best=l;
+        if(r<open.length&&open[r][0]<open[best][0])best=r;
+        if(best===i)break;
+        var t=open[best];open[best]=open[i];open[i]=t;i=best;
+      }
+    }
+    return top;
+  }
+  var startK=key(sx,sy);
+  gScore[startK]=0;push([0,sx,sy]);
+  var found=null,guard=0;
+  while(open.length&&guard++<12000){
+    var cur=pop(),cx=cur[1],cy=cur[2],ck=key(cx,cy);
+    if(closed[ck])continue;closed[ck]=1;
+    if(isGoal(cx,cy)){found={cx:cx,cy:cy};break;}
+    var nb=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var n=0;n<4;n++){
+      var nx=cx+nb[n][0],ny=cy+nb[n][1],nk=key(nx,ny);
+      if(closed[nk]||!carrierPassable(nx,ny,target,home))continue;
+      var step=nodeAt(nx,ny)?2.2:1;
+      var ng=(gScore[ck]||0)+step;
+      if(gScore[nk]===undefined||ng<gScore[nk]){
+        gScore[nk]=ng;came[nk]=ck;
+        var h=Math.max(0,rectDist(nx,ny,1,1,target.cx,target.cy,2,2)-1);
+        push([ng+h,nx,ny]);
+      }
+    }
+  }
+  if(!found)return null;
+  var cells=[],k=key(found.cx,found.cy);
+  while(k&&k!==startK){
+    var parts=k.split(",");
+    cells.push({x:Number(parts[0])+0.5,y:Number(parts[1])+0.5});
+    k=came[k];
+  }
+  cells.reverse();
+  cells.push(approach(cells.length?cells[cells.length-1].x:c.x,
+    cells.length?cells[cells.length-1].y:c.y));
+  /* Glätten: Sichtlinien abkürzen */
+  var smooth=[],px=c.x,py=c.y,i=0;
+  while(i<cells.length){
+    var j=cells.length-1;
+    while(j>i&&!carrierLineFree(px,py,cells[j].x,cells[j].y,target,home))j--;
+    smooth.push(cells[j]);px=cells[j].x;py=cells[j].y;i=j+1;
+  }
+  return smooth;
+}
+function dispatchCarrier(b){
+  var era=G.hq.era;
+  var load=Math.min(b.stock,LOAD_SIZE[era]);
+  if(load<1)return;
+  b.stock-=load;
+  var target=deliveryTargetFor(b.x,b.y);
+  var dx=target.x-b.x,dy=target.y-b.y,l=Math.hypot(dx,dy)||1;
+  var spawnX=b.x+dx/l*1.5,spawnY=b.y+dy/l*1.5;
+  var spawnOcc=G.occ[key(Math.floor(spawnX),Math.floor(spawnY))];
+  if(spawnOcc&&spawnOcc!==b){spawnX=b.x;spawnY=b.y;}
+  var c={id:nextId++,building:b,res:ECO_DEFS[b.type].res,amount:Math.round(load),
+    state:"load",timer:1.1,x:spawnX,y:spawnY,
+    angle:Math.atan2(dy,dx),path:null,wp:0,target:target,orphan:false,
+    dead:false,phase:Math.random()*6.28,retryT:0,era:era};
+  c.mesh=buildCarrierMesh(era,c.res);
+  c.parts=c.mesh.userData.parts;
+  if(c.parts.loadGrp)c.parts.loadGrp.visible=false;
+  worldGroup.add(c.mesh);
+  G.carriers.push(c);
+  syncCarrierMesh(c,0,0);
+}
+function syncCarrierMesh(c,dt,moving){
+  var alt=c.era>=5?3.6:(c.era===4?0.38+Math.sin(G.time*3.2+c.phase)*0.07:0);
+  c.mesh.position.set(wx(c.x),alt,wz(c.y));
+  c.mesh.rotation.y=-c.angle;
+  var p=c.parts;
+  if(p.wheels)p.wheels.forEach(function(w){w.rotation.z-=dt*moving*2.6;});
+  if(p.legs&&moving>0.05)p.legs.forEach(function(leg,i){
+    leg.rotation.z=Math.sin(G.time*7.5+c.phase+(i%2)*Math.PI+(i>1?0.6:0))*0.5;
+  });
+  if(p.rotors)p.rotors.forEach(function(r){r.rotation.y+=dt*36;});
+}
+function carrierFollowPath(c,dt){
+  if(!c.path||c.wp>=c.path.length)return true;
+  var wp=c.path[c.wp];
+  var dx=wp.x-c.x,dy=wp.y-c.y,d=Math.hypot(dx,dy);
+  var speed=CARRIER_SPEED[c.era];
+  if(d<0.14){c.wp++;return c.wp>=c.path.length;}
+  var want=Math.atan2(dy,dx);
+  var diff=((want-c.angle+Math.PI*3)%(Math.PI*2))-Math.PI;
+  c.angle+=diff*Math.min(1,dt*5.5);
+  var step=Math.min(d,speed*dt);
+  c.x+=Math.cos(c.angle)*step;c.y+=Math.sin(c.angle)*step;
+  /* Neuer Bau auf dem Weg? Neu planen */
+  if(c.era<5){
+    var aheadX=Math.floor(c.x+Math.cos(c.angle)*0.85),
+        aheadY=Math.floor(c.y+Math.sin(c.angle)*0.85);
+    var occ=G.occ[key(aheadX,aheadY)];
+    var goal=c.state==="return"?c.building:c.target;
+    if(occ&&occ!==goal&&occ!==c.building&&occ.kind!=="node"){
+      var np=findCarrierPath(c,goal,c.building);
+      if(np){c.path=np;c.wp=0;}
+      else{c.state=c.state==="return"?"waitReturn":"wait";c.retryT=2;}
+    }
+  }
+  return false;
+}
+function deliverCarrier(c){
+  G.res[c.res]=(G.res[c.res]||0)+c.amount;
+  if(!menuOpen){
+    floater(c.target.x,c.target.y,4.6,"+"+c.amount+" "+RES[c.res].icon,"#b8e88a");
+    pulseRes(c.res);
+    sfx("coin");
+    updateHUD();
+    if(!G.lastShopRender||G.time-G.lastShopRender>1.6){
+      G.lastShopRender=G.time;renderShop();
+    }
+  }
+}
+function updateCarrier(c,dt){
+  var moving=0;
+  if(c.state==="load"){
+    c.timer-=dt;
+    if(c.timer<0.55&&c.parts.loadGrp)c.parts.loadGrp.visible=true;
+    if(c.timer<=0){
+      c.target=deliveryTargetFor(c.x,c.y);
+      c.path=findCarrierPath(c,c.target,c.building);
+      c.wp=0;
+      if(c.path)c.state="go";
+      else{
+        c.state="wait";c.retryT=2;
+        if(c.building&&!c.building.warnedPath&&!menuOpen){
+          c.building.warnedPath=true;
+          toast("🚧 "+CARRIER_NAME[c.era]+" von "+ecoName(c.building.type)+
+            " findet keinen Weg zum Vorratslager! Öffnung in der Mauer lassen.");
+        }
+      }
+    }
+  }else if(c.state==="go"){
+    moving=1;
+    if(carrierFollowPath(c,dt)){c.state="unload";c.timer=1.0;}
+  }else if(c.state==="unload"){
+    c.timer-=dt;
+    if(c.timer<0.45&&c.parts.loadGrp)c.parts.loadGrp.visible=false;
+    if(c.timer<=0){
+      deliverCarrier(c);
+      if(c.orphan||!c.building||G.eco.indexOf(c.building)<0){
+        c.dead=true;removeGroup(c.mesh);return;
+      }
+      c.path=findCarrierPath(c,c.building,c.building);
+      c.wp=0;
+      if(c.path)c.state="return";
+      else{c.state="waitReturn";c.retryT=2;}
+    }
+  }else if(c.state==="return"){
+    moving=1;
+    if(carrierFollowPath(c,dt)){c.dead=true;removeGroup(c.mesh);return;}
+  }else if(c.state==="wait"||c.state==="waitReturn"){
+    c.retryT-=dt;
+    if(c.retryT<=0){
+      c.retryT=2;
+      var goal=c.state==="wait"?deliveryTargetFor(c.x,c.y):c.building;
+      if(c.state==="wait")c.target=goal;
+      if(!goal||(c.state==="waitReturn"&&G.eco.indexOf(c.building)<0)){
+        c.dead=true;removeGroup(c.mesh);return;
+      }
+      c.path=findCarrierPath(c,goal,c.building);
+      c.wp=0;
+      if(c.path)c.state=c.state==="wait"?"go":"return";
+    }
+  }
+  syncCarrierMesh(c,dt,moving);
+}
+
+/* --- Simulation der Wirtschaft (Abbau, Arbeiter, Transporte) --- */
+function animateEcoParts(g,dt,active){
+  if(!g||!g.userData.anim)return;
+  g.userData.anim.forEach(function(a){
+    if(!active&&a.kind!=="bob")return;
+    var t=G.time*1.6+a.phase;
+    if(a.kind==="sway")a.obj.rotation.z=a.baseZ+Math.sin(t*0.9)*0.14;
+    else if(a.kind==="nod")a.obj.rotation.z=a.baseZ+Math.sin(t*1.7)*0.17;
+    else if(a.kind==="spinZ")a.obj.rotation.z+=dt*1.9;
+    else if(a.kind==="spinX")a.obj.rotation.x+=dt*1.5;
+    else if(a.kind==="bob")a.obj.position.y=a.baseY+Math.sin(t*1.8)*0.16;
+    else if(a.kind==="pulse"){var s=1+Math.sin(t*2.4)*0.1;a.obj.scale.set(s,s,s);}
+    else if(a.kind==="drill"){
+      a.obj.rotation.y+=dt*14;
+      a.obj.position.y=a.baseY+Math.sin(G.time*22+a.phase)*0.09;
+    }else if(a.kind==="cartSlide"){
+      a.obj.position.z=0.95+Math.sin(t*0.55)*0.55;
+    }
+  });
+}
+function animateWorkers(b,dt,active){
+  var workers=b.mesh.userData.workers||[];
+  workers.forEach(function(w){
+    if(!active){
+      w.arm.rotation.z*=0.9;w.arm2.rotation.z*=0.9;w.body.rotation.z*=0.9;
+      return;
+    }
+    var swing=Math.sin(G.time*w.speed+w.phase);
+    if(w.tool==="saw"){
+      w.arm.position.x=0.1+swing*0.2;
+      w.arm.rotation.z=-0.95+swing*0.12;
+      w.arm2.rotation.z=-0.95+swing*0.12;
+      w.body.rotation.z=swing*0.1;
+    }else if(w.tool==="scythe"){
+      w.body.rotation.y=swing*0.55;
+      w.arm.rotation.z=-0.75+swing*0.35;
+      w.arm2.rotation.z=-0.75+swing*0.35;
+      w.body.rotation.z=0.12+Math.abs(swing)*0.08;
+    }else{
+      var chop=Math.max(0,swing);
+      w.arm.rotation.z=-0.25-chop*1.05;
+      w.arm2.rotation.z=-0.25-Math.max(0,Math.sin(G.time*w.speed+w.phase-0.5))*0.9;
+      w.body.rotation.z=chop*0.2;
+    }
+    w.g.position.y=0.12+Math.abs(Math.sin(G.time*w.speed+w.phase))*0.03;
+  });
+}
+function updateEconomy(dt,produce){
+  if(!G||!G.nodes)return;
+  var era=G.hq.era;
+  if(produce&&G.res.food>10.5)G.res.food=Math.max(10,G.res.food-0.25*dt);
+  /* Vorkommen: Ringe pulsieren, Schilder wippen */
+  G.nodes.forEach(function(n){
+    if(!n.mesh||n.occupiedBy)return;
+    animateEcoParts(n.mesh,dt,true);
+    var ring=n.mesh.userData.ring;
+    if(ring&&ring.visible){
+      var s=2.95+Math.sin(G.time*4.2+n.phase)*0.16;
+      ring.scale.set(s,s,1);
+    }
+    var label=n.mesh.userData.label;
+    if(label)label.position.y=3.55+Math.sin(G.time*1.8+n.phase)*0.09;
+    if(n.type==="geothermal"&&Math.random()<dt*0.7)
+      smoke3(wx(n.x)+rnd(-0.5,0.5),0.7,wz(n.y)+rnd(-0.5,0.5),1,false,0.3);
+  });
+  G.eco.forEach(function(b){
+    var cap=LOAD_SIZE[era]*3;
+    var depleted=nodeDepleted(b.node);
+    var active=!depleted&&b.stock<cap-0.01;
+    if(produce&&active&&!G.over){
+      var amt=Math.min(nodeYield(b.node)*dt,b.node.amount,cap-b.stock);
+      b.stock+=amt;
+      if(isFinite(b.node.amount))b.node.amount-=amt;
+      if(nodeDepleted(b.node)&&!b.depletedWarned){
+        b.depletedWarned=true;
+        if(!menuOpen){
+          floater(b.x,b.y,4.4,"Vorkommen erschöpft!","#ff9a86");
+          toast("⛏ "+NODE_TYPES[b.node.type].name+" bei "+ecoName(b.type)+
+            " ist erschöpft. Gebäude verkaufen und neues Vorkommen erschliessen.");
+          sfx("alarm");
+        }
+      }
+    }
+    animateWorkers(b,dt,active||!produce);
+    animateEcoParts(b.mesh,dt,active||!produce);
+    setPileLevel(b.mesh.userData.pile,b.stock/(LOAD_SIZE[era]*1.6));
+    /* Abbau-Partikel am Arbeitsplatz */
+    b.partT-=dt;
+    if(active&&b.partT<=0){
+      b.partT=0.34;
+      var work=b.mesh.userData.work;
+      var wxp=wx(b.x)+work.x,wzp=wz(b.y)+work.z;
+      if(Math.hypot(wxp-cam.target.x,wzp-cam.target.z)<165){
+        if(b.type==="oilpump"||b.type==="powerplant"){
+          spawnParticle(smokeSys,wxp,work.y,wzp,rnd(-0.3,0.3),rnd(1.2,2.0),
+            rnd(-0.3,0.3),rnd(0.7,1.3),rnd(1.1,1.8),
+            b.type==="oilpump"?0x3a3a42:0xe8ecec,-0.5,2.0,0.6);
+        }else{
+          for(var pi=0;pi<2;pi++)
+            spawnParticle(sparks,wxp+rnd(-0.3,0.3),work.y,wzp+rnd(-0.3,0.3),
+              rnd(-1.3,1.3),rnd(1.2,3.0),rnd(-1.3,1.3),rnd(0.35,0.65),
+              rnd(0.3,0.55),work.color,8,0,1.2);
+        }
+      }
+    }
+    if(b.mesh.userData.smoke&&active){
+      b.smokeT-=dt;
+      if(b.smokeT<=0){
+        b.smokeT=b.mesh.userData.smoke.steam?0.3:0.55;
+        var sm=b.mesh.userData.smoke;
+        smoke3(wx(b.x)+sm.x,sm.y,wz(b.y)+sm.z,1,false,0.22);
+      }
+    }
+    /* Transport losschicken, sobald eine Ladung voll ist */
+    if(produce&&!G.over&&carriersOf(b)<2&&
+       (b.stock>=LOAD_SIZE[era]||(depleted&&b.stock>=6))){
+      dispatchCarrier(b);
+    }
+  });
+  G.storages.forEach(function(s){animateEcoParts(s.mesh,dt,true);});
+  for(var i=G.carriers.length-1;i>=0;i--){
+    var c=G.carriers[i];
+    if(c.dead){G.carriers.splice(i,1);continue;}
+    updateCarrier(c,dt);
+    if(c.dead)G.carriers.splice(i,1);
+  }
+  /* Inspektor-Werte laufend aktualisieren */
+  G.ecoUiT=(G.ecoUiT||0)+dt;
+  if(G.ecoUiT>0.5){
+    G.ecoUiT=0;
+    var dyn=$("inspDyn");
+    if(dyn&&G.sel)dyn.textContent=ecoDynText(G.sel);
+  }
+}
+function ecoDynText(s){
+  if(s.kind==="eco"){
+    var era=G.hq.era;
+    return "Stapel: "+Math.floor(s.stock)+" / "+(LOAD_SIZE[era]*3)+" "+RES[ECO_DEFS[s.type].res].icon+
+      " · "+CARRIER_NAME[era]+" unterwegs: "+carriersOf(s)+
+      " · Vorkommen: "+(isFinite(s.node.amount)?Math.ceil(s.node.amount):"∞");
+  }
+  if(s.kind==="storage"){
+    var inbound=0;
+    G.carriers.forEach(function(c){if(c.target===s&&(c.state==="go"||c.state==="load"))inbound++;});
+    return "Transporte unterwegs hierher: "+inbound;
+  }
+  if(s.kind==="node"){
+    return "Restmenge: "+(isFinite(s.amount)?Math.ceil(s.amount):"∞ (unerschöpflich)");
+  }
+  return "";
+}
+function resourceRate(res){
+  var sum=0;
+  if(!G)return 0;
+  G.eco.forEach(function(b){
+    if(ECO_DEFS[b.type].res===res&&!nodeDepleted(b.node)&&
+       b.stock<LOAD_SIZE[G.hq.era]*3-0.01)sum+=nodeYield(b.node);
+  });
+  return sum;
+}
+function pulseRes(res){
+  var el=$("res_"+res);
+  if(!el)return;
+  el.classList.remove("pulse");
+  void el.offsetWidth;
+  el.classList.add("pulse");
+}
+var resBarEra=0;
+function updateResBar(force){
+  var box=$("resItems");
+  if(!box||!G)return;
+  if(force||resBarEra!==G.hq.era){
+    resBarEra=G.hq.era;
+    box.innerHTML=ERA_RES[G.hq.era].map(function(r){
+      return "<span class='resItem' id='res_"+r+"' title='"+RES[r].name+
+        " – wird per Transport ins Vorratslager gebracht'>"+RES[r].icon+
+        " <span id='resAmt_"+r+"'>0</span><span class='resRate' id='resRate_"+r+"'></span></span>";
+    }).join("");
+  }
+  ERA_RES[G.hq.era].forEach(function(r){
+    var amt=$("resAmt_"+r),rate=$("resRate_"+r);
+    if(amt)amt.textContent=Math.floor(G.res[r]||0);
+    if(rate){
+      var v=resourceRate(r);
+      rate.textContent=v>0.05?"+"+v.toFixed(1)+"/s":"";
+    }
+  });
+}
+/* Zeitalterwechsel: Vorräte umwandeln, Vorkommen + Gebäude verwandeln */
+function morphEconomyEra(newEra){
+  var summary=[];
+  (RES_CONVERT[newEra]||[]).forEach(function(conv){
+    var from=conv[0],to=conv[1],f=conv[2];
+    var amt=G.res[from]||0;
+    if(amt>=1){
+      var converted=Math.floor(amt*f);
+      G.res[to]=(G.res[to]||0)+converted;
+      summary.push(RES[from].icon+"→"+converted+" "+RES[to].icon);
+    }
+    G.res[from]=0;
+    G.eco.forEach(function(b){
+      if(ECO_DEFS[b.type].res===from)b.stock*=f;
+    });
+    G.carriers.forEach(function(c){
+      if(c.res===from){c.res=to;c.amount=Math.max(1,Math.round(c.amount*f));}
+    });
+  });
+  G.nodes.forEach(function(n){
+    var oldDef=NODE_TYPES[n.type];
+    var frac=oldDef.amount?clamp(n.amount/Math.max(1,n.maxAmount),0,1):1;
+    n.type=SLOT_TYPES[n.slot][newEra];
+    var def=NODE_TYPES[n.type];
+    n.maxAmount=def.amount?Math.round(def.amount*n.rich*(0.85+((n.id*37)%40)/80)):Infinity;
+    n.amount=def.amount?Math.round(n.maxAmount*frac):Infinity;
+    rebuildNodeMesh(n);
+  });
+  G.eco.forEach(function(b){
+    b.type=RES_BUILDING[NODE_TYPES[b.node.type].res];
+    var frac=b.hp/b.maxHp;
+    b.maxHp=ecoMaxHp(b.type);
+    b.hp=Math.max(b.hp,b.maxHp*frac);
+    b.depletedWarned=nodeDepleted(b.node);
+    b.warnedPath=false;
+    rebuildEcoMesh(b);
+  });
+  G.storages.forEach(function(s){
+    var frac=s.hp/s.maxHp;
+    s.maxHp=ecoMaxHp("storage");
+    s.hp=Math.max(s.hp,s.maxHp*frac);
+    rebuildStorageMesh(s);
+  });
+  G.carriers.forEach(function(c){
+    var loaded=c.parts.loadGrp&&c.parts.loadGrp.visible;
+    removeGroup(c.mesh);
+    c.era=newEra;
+    c.mesh=buildCarrierMesh(newEra,c.res);
+    c.parts=c.mesh.userData.parts;
+    if(c.parts.loadGrp)c.parts.loadGrp.visible=!!loaded;
+    worldGroup.add(c.mesh);
+    syncCarrierMesh(c,0,0);
+  });
+  updateResBar(true);
+  refreshNodeHighlights();
+  return summary;
+}
+
+/* ================================================================
    SPIELZUSTAND
    ================================================================ */
 var G=null,nextId=1,menuOpen=true;
@@ -7493,7 +8953,8 @@ function newGame(mode,keepMenu){
   G={
     mode:mode,time:0,credits:1250,wave:0,waveActive:false,spawnQueue:[],spawnTimer:0,
     towers:[],walls:[],enemies:[],projectiles:[],beams:[],decals:[],floaters:[],transports:[],
-    economy:{buildings:[]},
+    eco:[],storages:[],carriers:[],nodes:[],nodeGrid:{},
+    res:Object.assign({},START_RES),shopTab:"def",ecoUiT:0,lastShopRender:0,
     occ:{},flow:null,build:null,sel:null,hover:null,
     paused:!!keepMenu,speed:1,over:false,kills:0,earned:0,shake:0,eraFlash:0,
     previewCache:{},
@@ -7502,11 +8963,14 @@ function newGame(mode,keepMenu){
   };
   for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)G.occ[key(hqCell.cx+dx,hqCell.cy+dy)]=G.hq;
   rebuildHQMesh();
+  generateNodes(mode);
+  var storeCell=startStorageCell(mode);
+  createStorage(storeCell.cx,storeCell.cy,0);
   if(mode==="front")buildCity(G.hq.era);
   else if(cityGroup){removeGroup(cityGroup);cityGroup=null;citySmoke=[];cityWalkers=[];}
   if(!keepMenu){save.games++;persist();}
-  computeFlow();applyEraTheme();updateHUD();renderShop();renderInspector();updateWaveUI();
-  updateSelectionVisuals();
+  computeFlow();applyEraTheme();updateResBar(true);updateHUD();renderShop();
+  renderInspector();updateWaveUI();updateSelectionVisuals();refreshNodeHighlights();
 }
 
 /* Flow-Field mit Durchbruch-Kosten (Dijkstra) */
@@ -7546,7 +9010,8 @@ function computeFlow(){
       if(nx<0||ny<0||nx>=COLS||ny>=ROWS)continue;
       var occ=G.occ[key(nx,ny)],cost=1;
       if(occ&&occ.kind==="wall")cost=1+occ.hp/38;
-      else if(occ&&occ.kind==="tower")cost=1+occ.hp/70;
+      else if(occ&&(occ.kind==="tower"||occ.kind==="eco"||occ.kind==="storage"))
+        cost=1+occ.hp/70;
       else if(occ&&occ.kind==="hq")cost=0.01;
       var nd=d+cost,ni=ny*COLS+nx;
       if(nd<dist[ni]){dist[ni]=nd;push([nd,nx,ny]);}
@@ -7651,9 +9116,15 @@ function endWave(){
   G.waveActive=false;
   var bonus=Math.round(55+G.wave*8);
   G.credits+=bonus;G.earned+=bonus;
+  var prim=primaryRes(),sec=secondaryRes();
+  var primAmt=12+G.wave*2,secAmt=8+G.wave;
+  G.res[prim]=(G.res[prim]||0)+primAmt;
+  G.res[sec]=(G.res[sec]||0)+secAmt;
+  pulseRes(prim);pulseRes(sec);
   var bestKey=G.mode==="center"?"bestCenter":"bestFront";
   if(G.wave>save[bestKey]){save[bestKey]=G.wave;persist();}
-  toast("✓ Welle "+G.wave+" abgewehrt! +"+bonus+" Credits Wellen-Bonus");
+  toast("✓ Welle "+G.wave+" abgewehrt! +"+bonus+" Credits · Beute: +"+primAmt+" "+
+    RES[prim].icon+" "+RES[prim].name+", +"+secAmt+" "+RES[sec].icon+" "+RES[sec].name);
   sfx("level");
   updateHUD();updateWaveUI();renderShop();
 }
@@ -8001,7 +9472,14 @@ function syncEnemyMesh(e,dt){
 }
 
 /* Bauen (kein Bauverbot – komplett zubauen erlaubt) */
-function canBuild(cx,cy){return cx>=0&&cy>=0&&cx<COLS&&cy<ROWS&&!G.occ[key(cx,cy)];}
+function canBuild(cx,cy){
+  return cx>=0&&cy>=0&&cx<COLS&&cy<ROWS&&!G.occ[key(cx,cy)]&&!nodeAt(cx,cy);
+}
+function canBuild2(cx,cy){
+  for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)
+    if(!canBuild(cx+dx,cy+dy))return false;
+  return true;
+}
 function createWall(cx,cy){
   var w={id:nextId++,kind:"wall",cx:cx,cy:cy,x:cx+0.5,y:cy+0.5,
     hp:WALL_HP[G.hq.era],maxHp:WALL_HP[G.hq.era],invested:wallCost(),flash:0};
@@ -8022,26 +9500,57 @@ function createTower(type,cx,cy){
   return t;
 }
 function buildAt(cx,cy){
-  if(!canBuild(cx,cy)||G.over)return false;
-  if(G.build==="wall"){
-    if(G.credits<wallCost()){toast("Nicht genug Credits für eine Mauer");return false;}
-    G.credits-=wallCost();
-    var w=createWall(cx,cy);
-    burst3(wx(w.x),1.1,wz(w.y),ERAS[G.hq.era].trim,9,2.6,0.5);
-    smoke3(wx(w.x),0.7,wz(w.y),3,false,0.7);
+  if(G.over||!G.build)return false;
+  var cost=buildCostObj(G.build);
+  if(G.build==="wall"||TOWERS[G.build]){
+    if(!canBuild(cx,cy)){
+      if(nodeAt(cx,cy))toast("⛏ Vorkommen: Hier nur ein Abbaugebäude (Tab Wirtschaft, Taste B)");
+      return false;
+    }
+    if(!canAfford(cost)){affordToast(buildDisplayName(G.build),cost);return false;}
+    var invested=payCost(cost);
+    var s=G.build==="wall"?createWall(cx,cy):createTower(G.build,cx,cy);
+    s.invested=invested;
+    burst3(wx(s.x),1.4,wz(s.y),ERAS[G.hq.era].trim,G.build==="wall"?9:13,3,0.55);
+    smoke3(wx(s.x),0.8,wz(s.y),G.build==="wall"?3:4,false,0.8);
     sfx("build");
-    if(G.credits<wallCost())G.build=null;
-  }else if(G.build&&TOWERS[G.build]){
-    var def=TOWERS[G.build],cost=towerCost(G.build);
-    if(G.credits<cost){toast("Nicht genug Credits für "+towerName(G.build));return false;}
-    G.credits-=cost;
-    var t=createTower(G.build,cx,cy);
-    burst3(wx(t.x),1.6,wz(t.y),ERAS[G.hq.era].trim,13,3,0.55);
-    smoke3(wx(t.x),0.8,wz(t.y),4,false,0.8);
+    if(!canAfford(buildCostObj(G.build)))G.build=null;
+  }else if(isEcoBuild(G.build)){
+    var node=nodeAt(cx,cy);
+    var wantRes=ECO_DEFS[G.build].res;
+    if(!node||NODE_TYPES[node.type].res!==wantRes){
+      toast(ecoName(G.build)+" nur auf "+NODE_TYPES[RES_NODE[wantRes]].name+
+        " "+NODE_TYPES[RES_NODE[wantRes]].icon+" platzierbar – Vorkommen leuchten grün");
+      return false;
+    }
+    if(node.occupiedBy){toast("Dieses Vorkommen wird bereits abgebaut");return false;}
+    if(nodeDepleted(node)){toast("Dieses Vorkommen ist erschöpft ✕");return false;}
+    if(!canAfford(cost)){affordToast(ecoName(G.build),cost);return false;}
+    var b=createEcoBuilding(node,payCost(cost));
+    burst3(wx(b.x),1.8,wz(b.y),RES[wantRes].color,18,3.4,0.6);
+    smoke3(wx(b.x),0.9,wz(b.y),5,false,0.9);
+    floater(b.x,b.y,4.6,ecoName(b.type)+" "+RES[wantRes].icon,"#b8e88a");
+    toast("⛏ "+ecoName(b.type)+" gebaut: Arbeiter bauen "+RES[wantRes].name+
+      " ab, "+CARRIER_NAME[G.hq.era]+" bringen ihn ins Vorratslager");
     sfx("build");
-    if(G.credits<towerCost(G.build))G.build=null;
+    if(!canAfford(buildCostObj(G.build)))G.build=null;
+  }else if(G.build==="storage"){
+    if(!canBuild2(cx,cy)){
+      toast(nodeAt(cx,cy)||nodeAt(cx+1,cy)||nodeAt(cx,cy+1)||nodeAt(cx+1,cy+1)?
+        "⛏ Auf einem Vorkommen kann kein Vorratslager stehen":
+        "Vorratslager braucht 2×2 freie Felder");
+      return false;
+    }
+    if(!canAfford(cost)){affordToast(ecoName("storage"),cost);return false;}
+    var st=createStorage(cx,cy,payCost(cost));
+    burst3(wx(st.x),2.0,wz(st.y),ERAS[G.hq.era].trim,20,3.6,0.65);
+    smoke3(wx(st.x),0.9,wz(st.y),5,false,0.9);
+    floater(st.x,st.y,5.0,"📦 "+ecoName("storage"),"#ffd76a");
+    toast("📦 "+ecoName("storage")+" gebaut – Transporte liefern jetzt hierher, wenn es näher liegt");
+    sfx("build");
+    if(!canAfford(buildCostObj(G.build)))G.build=null;
   }else return false;
-  computeFlow();updateHUD();renderShop();updateHover();
+  computeFlow();updateHUD();renderShop();updateHover();refreshNodeHighlights();
   return true;
 }
 function xpForLevel(level){return Math.round(14*Math.pow(level-1,1.55));}
@@ -8132,15 +9641,23 @@ function repairStructure(s){
   G.credits-=cost;s.hp=s.maxHp;
   burst3(wx(s.x),2.2,wz(s.y),0x8fd65a,15,3,0.55);
   sfx("build");
-  if(s.kind==="wall")computeFlow();
+  if(s.kind!=="hq")computeFlow();
   updateHUD();renderShop();renderInspector();
 }
 function sellStructure(s){
-  if(s.kind==="hq")return;
+  if(s.kind==="hq"||s.kind==="node")return;
+  if(s.kind==="storage"&&G.storages.length<=1){
+    toast("📦 Das letzte Vorratslager kann nicht verkauft werden – Transporte brauchen ein Ziel");
+    return;
+  }
   var refund=Math.round(s.invested*0.6);
   G.credits+=refund;
-  delete G.occ[key(s.cx,s.cy)];
+  if(s.kind==="eco"||s.kind==="storage"){
+    for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)delete G.occ[key(s.cx+dx,s.cy+dy)];
+  }else delete G.occ[key(s.cx,s.cy)];
   if(s.kind==="wall")G.walls=G.walls.filter(function(w){return w!==s;});
+  else if(s.kind==="eco"){G.eco=G.eco.filter(function(b){return b!==s;});freeEcoBuilding(s);}
+  else if(s.kind==="storage"){G.storages=G.storages.filter(function(x){return x!==s;});freeStorage(s);}
   else G.towers=G.towers.filter(function(t){return t!==s;});
   if(G.sel===s)G.sel=null;
   removeGroup(s.mesh);
@@ -8155,8 +9672,9 @@ function upgradeHQ(){
   var hq=G.hq;
   if(hq.era>=5||G.over)return;
   var next=ERAS[hq.era+1];
-  if(G.credits<next.hqCost){toast("HQ-Upgrade kostet "+next.hqCost+" Credits");return;}
-  G.credits-=next.hqCost;hq.invested+=next.hqCost;
+  var cost=hqCostObj(hq.era+1);
+  if(!canAfford(cost)){affordToast("Festung → "+next.name,cost);return;}
+  hq.invested+=payCost(cost);
   var frac=hq.hp/hq.maxHp;
   hq.era++;hq.maxHp=next.hqHp;
   hq.hp=Math.min(hq.maxHp,hq.maxHp*Math.max(frac,0.55)+hq.maxHp*0.2);
@@ -8183,12 +9701,16 @@ function upgradeHQ(){
     }
     refreshBadges(t);
   });
+  var convSummary=morphEconomyEra(hq.era);
+  if(isEcoBuild(G.build)&&ecoTypesForEra(hq.era).indexOf(G.build)<0)G.build=null;
   G.eraFlash=1;G.shake=Math.max(G.shake,0.35);
   burst3(wx(hq.x),4.5,wz(hq.y),next.accent,46,6,0.85,0.9);
   fire3(wx(hq.x),3,wz(hq.y),10);
   floater(hq.x,hq.y,8.8,"⬆ "+next.name+"!","#ffd76a");
   G.previewCache={};
-  toast("🏰 Zeitalter: "+next.name+(risen?" · alle "+risen+" Türme verwandelt":"")+" · Mauern & Gegner im neuen Stil");
+  toast("🏰 Zeitalter: "+next.name+(risen?" · alle "+risen+" Türme verwandelt":"")+
+    " · Wirtschaft: "+ERA_RES[hq.era].map(function(r){return RES[r].icon+" "+RES[r].name;}).join(", ")+
+    (convSummary.length?" · Vorräte umgewandelt: "+convSummary.join(", "):""));
   sfx("era");applyEraTheme();computeFlow();
   updateHUD();renderShop();renderInspector();updateWaveUI();
 }
@@ -8275,7 +9797,8 @@ function applySlow(e,factor,dur){
 }
 function damageStructure(s,dmg,attacker){
   if(!s||s.hp<=0||G.over)return;
-  if(attacker&&attacker.def&&attacker.def.wallMul&&s.kind==="wall")dmg*=attacker.def.wallMul;
+  if(attacker&&attacker.def&&attacker.def.wallMul&&
+     (s.kind==="wall"||s.kind==="eco"||s.kind==="storage"))dmg*=attacker.def.wallMul;
   s.hp-=dmg;s.flash=1;
   if(s.kind==="hq"){
     G.shake=Math.max(G.shake,0.22);
@@ -8285,8 +9808,20 @@ function damageStructure(s,dmg,attacker){
     return;
   }
   if(s.hp<=0){
-    delete G.occ[key(s.cx,s.cy)];
+    var deadName=s.kind==="wall"?"Mauer durchbrochen!":
+      s.kind==="eco"?ecoName(s.type)+" zerstört!":
+      s.kind==="storage"?ecoName("storage")+" zerstört!":
+      towerName(s.type,s.era)+" zerstört!";
+    if(s.kind==="eco"||s.kind==="storage"){
+      for(var dx=0;dx<2;dx++)for(var dy=0;dy<2;dy++)delete G.occ[key(s.cx+dx,s.cy+dy)];
+    }else delete G.occ[key(s.cx,s.cy)];
     if(s.kind==="wall")G.walls=G.walls.filter(function(w){return w!==s;});
+    else if(s.kind==="eco"){G.eco=G.eco.filter(function(b){return b!==s;});freeEcoBuilding(s);}
+    else if(s.kind==="storage"){
+      G.storages=G.storages.filter(function(x){return x!==s;});freeStorage(s);
+      if(!G.storages.length)
+        toast("📦 Vorratslager zerstört! Transporte liefern notfallmässig an die Festung – baue ein neues Lager (Taste L)");
+    }
     else G.towers=G.towers.filter(function(t){return t!==s;});
     if(G.sel===s){G.sel=null;renderInspector();}
     removeGroup(s.mesh);
@@ -8295,9 +9830,10 @@ function damageStructure(s,dmg,attacker){
     fire3(wx(s.x),1.2,wz(s.y),12);
     smoke3(wx(s.x),1.4,wz(s.y),8,true,0.8);
     sfx("boom");G.shake=Math.max(G.shake,0.4);
-    floater(s.x,s.y,4.2,s.kind==="wall"?"Mauer durchbrochen!":towerName(s.type,s.era)+" zerstört!","#ff9a86");
+    floater(s.x,s.y,4.2,deadName,"#ff9a86");
+    if(s.kind==="eco"||s.kind==="storage")toast("💥 "+deadName+" Schütze deine Wirtschaft mit Mauern und Türmen.");
     refreshWallNeighbors(s.cx,s.cy);
-    computeFlow();updateSelectionVisuals();
+    computeFlow();updateSelectionVisuals();renderShop();
   }
 }
 function gameOver(){
@@ -8326,14 +9862,17 @@ function gameOver(){
    ================================================================ */
 function nearestStructure(e,maxRange,onlyTowers){
   var best=null,bd=maxRange;
-  var list=onlyTowers?G.towers:G.towers.concat(G.walls);
+  var list=onlyTowers?G.towers:G.towers.concat(G.walls,G.eco,G.storages);
   for(var i=0;i<list.length;i++){
     var d=dist2(e,list[i]);if(d<bd){bd=d;best=list[i];}
   }
   if(!onlyTowers){var dh=dist2(e,G.hq)-0.7;if(dh<bd){bd=dh;best=G.hq;}}
   return best?{s:best,d:bd}:null;
 }
-function structHeight(s){return s.kind==="hq"?4.6:(s.kind==="tower"?(TOWERS[s.type].headY+0.4):1.9);}
+function structHeight(s){
+  return s.kind==="hq"?4.6:(s.kind==="tower"?(TOWERS[s.type].headY+0.4):
+    s.kind==="storage"?3.0:s.kind==="eco"?2.4:1.9);
+}
 function spawnProjectile(opts){
   var mesh;
   if(opts.kind==="shell"){
@@ -8416,6 +9955,9 @@ function update(dt){
   if(G.hq.era===5){
     G.hq.hp=Math.min(G.hq.maxHp,G.hq.hp+G.hq.maxHp*0.0022*dt);
     G.walls.forEach(function(w){w.hp=Math.min(w.maxHp,w.hp+w.maxHp*0.006*dt);});
+    G.eco.concat(G.storages).forEach(function(b){
+      b.hp=Math.min(b.maxHp,b.hp+b.maxHp*0.004*dt);
+    });
   }
   if(G.spawnQueue.length){
     G.spawnTimer-=dt;
@@ -8439,11 +9981,12 @@ function update(dt){
     }
   }
   updateTransports(dt);
+  updateEconomy(dt,true);
   updateEnemies(dt);
   updateTowers(dt);
   updateProjectiles(dt);
   /* Strukturen: HP-Balken, Rauch bei Schaden, Badges wippen */
-  [G.hq].concat(G.towers,G.walls).forEach(function(s){
+  [G.hq].concat(G.towers,G.walls,G.eco,G.storages).forEach(function(s){
     if(s.hpBar)setHpBar(s.hpBar,s.hp/s.maxHp,(s.hp<s.maxHp&&s.hp>0)||G.sel===s);
     s.flash=Math.max(0,(s.flash||0)-dt*7);
     if(s.hp>0&&s.hp<s.maxHp*0.45){
@@ -8633,7 +10176,7 @@ function updateEnemies(dt){
       else moveToward(e,G.hq.x,G.hq.y,speed,dt);
       syncEnemyMesh(e,dt);continue;
     }
-    if(occ&&(occ.kind==="wall"||occ.kind==="tower")){
+    if(occ&&(occ.kind==="wall"||occ.kind==="tower"||occ.kind==="eco"||occ.kind==="storage")){
       if(dist2(e,occ)<=Math.max(e.def.range,0.92)){
         e.angle=Math.atan2(occ.y-e.y,occ.x-e.x);
         if(e.def.range>1.4){
@@ -8881,7 +10424,7 @@ function impact(p){
       smoke3(p.tx,p.ty+0.4,p.tz,4,true,0.6);
       addDecal(gx,gy,"crater",p.splash*0.6);
       G.shake=Math.max(G.shake,0.16);sfx("boom");
-      [G.hq].concat(G.towers,G.walls).forEach(function(s){
+      [G.hq].concat(G.towers,G.walls,G.eco,G.storages).forEach(function(s){
         var d=Math.sqrt(Math.pow(s.x-gx,2)+Math.pow(s.y-gy,2));
         if(d<p.splash+0.5)damageStructure(s,p.dmg*(1-0.5*d/(p.splash+0.5)),p.src);
       });
@@ -8972,6 +10515,20 @@ function drawMinimap(){
     }
     g.fillStyle="#ffffff";g.fillRect(w*0.36,cityY+cityH*0.34,5,7);
   }
+  G.nodes.forEach(function(n){
+    var col="#"+RES[NODE_TYPES[n.type].res].color.toString(16).padStart(6,"0");
+    g.globalAlpha=n.occupiedBy?0.35:0.9;g.fillStyle=col;
+    g.fillRect(n.cx*sx,n.cy*sy,Math.max(3,2*sx),Math.max(3,2*sy));
+    g.globalAlpha=1;
+  });
+  g.fillStyle="#8fd65a";
+  G.eco.forEach(function(b){g.fillRect(b.cx*sx,b.cy*sy,Math.max(3,2*sx),Math.max(3,2*sy));});
+  g.fillStyle="#ffb35c";
+  G.storages.forEach(function(st){g.fillRect(st.cx*sx-1,st.cy*sy-1,Math.max(4,2*sx+2),Math.max(4,2*sy+2));});
+  g.fillStyle="#ffffff";
+  G.carriers.forEach(function(c){
+    g.beginPath();g.arc(clamp(c.x,0,COLS)*sx,clamp(c.y,0,ROWS)*sy,1.8,0,6.29);g.fill();
+  });
   g.fillStyle="#9aa08e";
   G.walls.forEach(function(wl){g.fillRect(wl.cx*sx,wl.cy*sy,Math.max(2,sx),Math.max(2,sy));});
   g.fillStyle="#ffd76a";
@@ -9029,28 +10586,99 @@ function pickStructure(clientX,clientY){
   }
   return null;
 }
+function nodeTipHtml(node){
+  var def=NODE_TYPES[node.type],res=def.res;
+  var building=RES_BUILDING[res];
+  var html="<b>"+def.icon+" "+def.name+"</b> ("+richText(node.rich)+")<br>"+
+    RES[res].icon+" "+RES[res].name+" · Restmenge: "+
+    (isFinite(node.amount)?Math.ceil(node.amount):"∞ unerschöpflich");
+  if(node.occupiedBy){
+    html+="<br>"+ecoName(node.occupiedBy.type)+" baut hier ab: +"+
+      nodeYield(node).toFixed(2)+" "+RES[res].icon+"/s";
+  }else if(nodeDepleted(node)){
+    html+="<br>✕ Erschöpft – hier gibt es nichts mehr abzubauen.";
+  }else{
+    html+="<br>"+ECO_DEFS[building].icon+" <b>"+ecoName(building)+"</b> hier bauen: +"+
+      nodeYield(node).toFixed(2)+" "+RES[res].icon+"/s Ertrag<br>Kosten: "+
+      costText(ecoCostObj(building))+
+      "<br>Transport per "+CARRIER_NAME[G.hq.era]+" ins Vorratslager";
+  }
+  return html;
+}
+function showHoverTip(html){
+  var tip=$("hoverTip");
+  if(!html){tip.style.display="none";return;}
+  tip.innerHTML=html;
+  tip.style.display="block";
+  var mx=G.mouseX||window.innerWidth/2,my=G.mouseY||window.innerHeight/2;
+  tip.style.left=Math.min(mx+16,window.innerWidth-292)+"px";
+  tip.style.top=Math.min(my+18,window.innerHeight-170)+"px";
+}
 function updateHover(){
-  if(!G||menuOpen||!G.hover||!G.build){hoverBox.visible=false;rangeRing.visible=G&&!!G.sel&&G.sel.kind==="tower";return;}
+  if(!G||menuOpen||!G.hover){
+    hoverBox.visible=false;showHoverTip(null);
+    rangeRing.visible=!!(G&&G.sel&&G.sel.kind==="tower");
+    return;
+  }
   var cx=G.hover.cx,cy=G.hover.cy;
   var inside=cx>=0&&cy>=0&&cx<COLS&&cy<ROWS;
-  hoverBox.visible=inside;
-  if(!inside){rangeRing.visible=false;return;}
-  hoverBox.position.set(wx(cx+0.5),0.1,wz(cy+0.5));
-  var cost=G.build==="wall"?wallCost():towerCost(G.build);
-  var ok=canBuild(cx,cy)&&G.credits>=cost;
+  if(!inside){hoverBox.visible=false;rangeRing.visible=false;showHoverTip(null);return;}
+  var node=nodeAt(cx,cy);
+  if(!G.build){
+    hoverBox.visible=false;
+    if(node&&!node.occupiedBy)showHoverTip(nodeTipHtml(node));
+    else showHoverTip(null);
+    if(!(G.sel&&G.sel.kind==="tower"))rangeRing.visible=false;
+    return;
+  }
+  hoverBox.visible=true;
+  var cost=buildCostObj(G.build),ok=false;
+  if(isEcoBuild(G.build)){
+    var wantRes=ECO_DEFS[G.build].res;
+    if(node){
+      hoverBox.scale.set(2.04,1,2.04);
+      hoverBox.position.set(wx(node.x),0.1,wz(node.y));
+      ok=NODE_TYPES[node.type].res===wantRes&&!node.occupiedBy&&
+        !nodeDepleted(node)&&canAfford(cost);
+      showHoverTip(nodeTipHtml(node)+
+        (NODE_TYPES[node.type].res!==wantRes?
+          "<br><b>"+ecoName(G.build)+"</b> braucht "+NODE_TYPES[RES_NODE[wantRes]].name+"!":""));
+    }else{
+      hoverBox.scale.set(1,1,1);
+      hoverBox.position.set(wx(cx+0.5),0.1,wz(cy+0.5));
+      showHoverTip("<b>"+ECO_DEFS[G.build].icon+" "+ecoName(G.build)+"</b><br>"+
+        "Nur auf "+NODE_TYPES[RES_NODE[wantRes]].icon+" "+
+        NODE_TYPES[RES_NODE[wantRes]].name+" platzierbar – passende Vorkommen leuchten grün.<br>"+
+        "Kosten: "+costText(cost));
+    }
+    rangeRing.visible=false;
+  }else if(G.build==="storage"){
+    hoverBox.scale.set(2.04,1,2.04);
+    hoverBox.position.set(wx(cx+1),0.1,wz(cy+1));
+    ok=canBuild2(cx,cy)&&canAfford(cost);
+    showHoverTip("<b>📦 "+ecoName("storage")+"</b> (2×2 Felder)<br>"+
+      ECO_DEFS.storage.desc+"<br>Kosten: "+costText(cost));
+    rangeRing.visible=false;
+  }else{
+    hoverBox.scale.set(1,1,1);
+    hoverBox.position.set(wx(cx+0.5),0.1,wz(cy+0.5));
+    ok=canBuild(cx,cy)&&canAfford(cost);
+    if(node&&!node.occupiedBy)showHoverTip(nodeTipHtml(node));
+    else showHoverTip(null);
+    if(G.build!=="wall"){
+      var r=TOWERS[G.build].range*CELL;
+      rangeRing.scale.set(r,r,1);
+      rangeRing.position.set(wx(cx+0.5),0.09,wz(cy+0.5));
+      rangeRing.visible=true;
+    }else rangeRing.visible=false;
+  }
   hoverBox.material.color.setHex(ok?0x7ec850:0xe0523d);
-  if(G.build!=="wall"){
-    var r=TOWERS[G.build].range*CELL;
-    rangeRing.scale.set(r,r,1);
-    rangeRing.position.set(wx(cx+0.5),0.09,wz(cy+0.5));
-    rangeRing.visible=true;
-  }else rangeRing.visible=false;
 }
 function updateSelectionVisuals(){
   if(!G||!G.sel){selRing.visible=false;if(!G||!G.build)rangeRing.visible=false;return;}
   var s=G.sel;
   selRing.visible=true;
-  var r=s.kind==="hq"?3.6:1.45;
+  var r=s.kind==="hq"?3.6:(s.kind==="eco"||s.kind==="storage"||s.kind==="node")?2.75:1.45;
   selRing.scale.set(r,r,1);
   selRing.position.set(wx(s.x),0.1,wz(s.y));
   if(s.kind==="tower"&&!G.build){
@@ -9069,10 +10697,11 @@ function handleTap(clientX,clientY,shiftKey){
   if(menuOpen||!G||G.over)return;
   audio();
   var pick=pickGround(clientX,clientY);
-  if(G.build&&pick&&canBuild(pick.cx,pick.cy)){
+  if(G.build&&pick&&pick.cx>=0&&pick.cy>=0&&pick.cx<COLS&&pick.cy<ROWS&&
+     !G.occ[key(pick.cx,pick.cy)]){
     var built=buildAt(pick.cx,pick.cy);
-    if(built&&!shiftKey&&G.build&&G.credits<(G.build==="wall"?wallCost():towerCost(G.build))){
-      G.build=null;renderShop();
+    if(built&&!shiftKey&&G.build&&!canAfford(buildCostObj(G.build))){
+      G.build=null;renderShop();refreshNodeHighlights();
     }
     updateHover();
     return;
@@ -9103,6 +10732,7 @@ function handleTap(clientX,clientY,shiftKey){
   el.addEventListener("pointermove",function(ev){
     if(ev.pointerType==="mouse"&&!pointers[ev.pointerId]){
       G.hover=pickGround(ev.clientX,ev.clientY);
+      G.mouseX=ev.clientX;G.mouseY=ev.clientY;
       updateHover();
       return;
     }
@@ -9192,7 +10822,9 @@ function updateHUD(){
     (frac>0.25?"linear-gradient(90deg,#b8862a,#e0aa3e)":"linear-gradient(90deg,#a02c1c,#e0523d)");
   $("hqText").textContent=Math.ceil(G.hq.hp)+" / "+G.hq.maxHp+" HP";
   $("stEra").textContent=ERAS[G.hq.era].name;
-  $("stIncome").textContent="+"+economyIncome().toFixed(1)+" Credits/s";
+  $("stIncome").textContent="+"+economyIncome().toFixed(1)+" Credits/s"+
+    (foodBonusActive()?" · 🌾 Bonus":"");
+  updateResBar();
   $("btnPause").textContent=G.paused&&!menuOpen?"▶ Weiter":"⏸ Pause";
   $("btnPause").classList.toggle("on",G.paused&&!menuOpen);
   $("btnSpeed").textContent="⏩ "+G.speed+"×";
@@ -9213,9 +10845,11 @@ function updateWaveUI(){
     $("btnHQ").textContent="🏰 Nano-Zeitalter erreicht (MAX)";
     $("btnHQ").disabled=true;
   }else{
-    var nxt=ERAS[hq.era+1];
-    $("btnHQ").textContent="⬆ Festung → "+nxt.name+" · "+nxt.hqCost+" Credits";
-    $("btnHQ").disabled=G.credits<nxt.hqCost;
+    var nxt=ERAS[hq.era+1],hqCost=hqCostObj(hq.era+1);
+    $("btnHQ").innerHTML="⬆ Festung → "+nxt.name+" · "+costText(hqCost);
+    $("btnHQ").title="Kosten: "+costPlainText(hqCost)+
+      " (Fehlendes Ressourcen per Credits ausgleichbar = "+costCreditNeed(hqCost)+" Credits gesamt)";
+    $("btnHQ").disabled=!canAfford(hqCost);
   }
 }
 var TOWER_ICONS={
@@ -9229,36 +10863,73 @@ var TOWER_ICONS={
 };
 function renderShop(){
   if(!G)return;
-  var html="";
-  TOWER_ORDER.forEach(function(type){
-    var d=TOWERS[type],cost=towerCost(type);
-    html+="<button class='build-btn"+(G.build===type?" sel":"")+(G.credits<cost?" cant":"")+
-      "' data-build='"+type+"' title='"+towerDesc(type)+"'><span class='key'>"+d.key+"</span>"+TOWER_ICONS[type]+
-      "<span class='nm'>"+towerName(type)+"</span><span class='cost'>⬢ "+cost+"</span></button>";
-  });
-  html+="<button class='build-btn"+(G.build==="wall"?" sel":"")+(G.credits<wallCost()?" cant":"")+
-    "' data-build='wall' title='"+ERAS[G.hq.era].wall+" – blockiert Gegner, zerstörbar'><span class='key'>W</span>"+
-    TOWER_ICONS.wall+"<span class='nm'>"+ERAS[G.hq.era].wall+"</span><span class='cost'>⬢ "+wallCost()+"</span></button>";
+  var tab=G.shopTab||"def";
+  var html="<div id='buildTabs'>"+
+    "<button class='tab-btn"+(tab==="def"?" on":"")+"' data-tab='def' title='Türme und Mauern (Taste B wechselt)'>⚔ Verteidigung</button>"+
+    "<button class='tab-btn"+(tab==="eco"?" on":"")+"' data-tab='eco' title='Abbaugebäude auf Vorkommen + Vorratslager (Taste B wechselt)'>⛏ Wirtschaft</button>"+
+    "</div><div class='build-row'>";
+  if(tab==="def"){
+    TOWER_ORDER.forEach(function(type){
+      var d=TOWERS[type],cost=towerCostObj(type);
+      html+="<button class='build-btn"+(G.build===type?" sel":"")+(canAfford(cost)?"":" cant")+
+        "' data-build='"+type+"' title='"+towerDesc(type)+" Kosten: "+costPlainText(cost)+
+        " (Fehlendes per Credits ausgleichbar)'><span class='key'>"+d.key+"</span>"+TOWER_ICONS[type]+
+        "<span class='nm'>"+towerName(type)+"</span><span class='cost'>"+costText(cost)+"</span></button>";
+    });
+    var wcost=wallCostObj();
+    html+="<button class='build-btn"+(G.build==="wall"?" sel":"")+(canAfford(wcost)?"":" cant")+
+      "' data-build='wall' title='"+ERAS[G.hq.era].wall+" – blockiert Gegner, zerstörbar. Kosten: "+
+      costPlainText(wcost)+"'><span class='key'>W</span>"+
+      TOWER_ICONS.wall+"<span class='nm'>"+ERAS[G.hq.era].wall+"</span><span class='cost'>"+costText(wcost)+"</span></button>";
+  }else{
+    var era=G.hq.era,keys=["7","8","9","0"];
+    ecoTypesForEra(era).forEach(function(type,i){
+      var def=ECO_DEFS[type],cost=ecoCostObj(type);
+      var nodeDef=NODE_TYPES[RES_NODE[def.res]];
+      var free=G.nodes.filter(function(n){
+        return NODE_TYPES[n.type].res===def.res&&!n.occupiedBy&&!nodeDepleted(n);
+      }).length;
+      var avgYield=nodeDef.yield*ERA_YIELD_MUL[era];
+      html+="<button class='build-btn"+(G.build===type?" sel":"")+(canAfford(cost)&&free?"":" cant")+
+        "' data-build='"+type+"' title='"+def.desc+" Nur auf "+nodeDef.name+" ("+free+
+        " frei). Ertrag ca. +"+avgYield.toFixed(2)+" "+RES[def.res].name+
+        "/s, Transport per "+CARRIER_NAME[era]+" ins Vorratslager. Kosten: "+costPlainText(cost)+
+        "'><span class='key'>"+keys[i]+"</span><span class='ecoIc'>"+def.icon+"</span>"+
+        "<span class='nm'>"+ecoName(type)+"</span>"+
+        "<span class='sub'>+"+avgYield.toFixed(2)+" "+RES[def.res].icon+"/s · "+free+"× "+nodeDef.icon+" frei</span>"+
+        "<span class='cost'>"+costText(cost)+"</span></button>";
+    });
+    var scost=ecoCostObj("storage");
+    html+="<button class='build-btn"+(G.build==="storage"?" sel":"")+(canAfford(scost)?"":" cant")+
+      "' data-build='storage' title='"+ECO_DEFS.storage.desc+" Kosten: "+costPlainText(scost)+
+      "'><span class='key'>L</span><span class='ecoIc'>📦</span>"+
+      "<span class='nm'>"+ecoName("storage")+"</span>"+
+      "<span class='sub'>"+G.storages.length+" vorhanden · 2×2</span>"+
+      "<span class='cost'>"+costText(scost)+"</span></button>";
+  }
+  html+="</div>";
   $("buildbar").innerHTML=html;
-  Array.prototype.forEach.call($("buildbar").querySelectorAll("[data-build]"),function(btn){
+  Array.prototype.forEach.call($("buildbar").querySelectorAll("[data-tab]"),function(btn){
     btn.addEventListener("click",function(){
       audio();
-      var type=btn.getAttribute("data-build");
-      G.build=G.build===type?null:type;
-      if(G.build){
-        var cost=type==="wall"?wallCost():towerCost(type);
-        toast((type==="wall"?ERAS[G.hq.era].wall:towerName(type))+" ("+cost+") – aufs Feld klicken, Shift = mehrfach");
-      }
+      G.shopTab=btn.getAttribute("data-tab");
       renderShop();updateHover();
     });
   });
+  Array.prototype.forEach.call($("buildbar").querySelectorAll("[data-build]"),function(btn){
+    btn.addEventListener("click",function(){
+      audio();
+      setBuild(btn.getAttribute("data-build"));
+    });
+  });
+  refreshNodeHighlights();
   updateWaveUI();
 }
 function renderInspector(){
   var el=$("inspector");
   if(!G||!G.sel){
-    el.innerHTML="<h3>Inspektor</h3><p class='info-sub'>Turm, Mauer oder Festung anklicken für Details, Reparatur und Verkauf. "+
-      "Türme mit ★ haben eine offene Skill-Wahl.</p>";
+    el.innerHTML="<h3>Inspektor</h3><p class='info-sub'>Turm, Mauer, Festung, Abbaugebäude, Vorratslager oder Vorkommen anklicken für Details, Reparatur und Verkauf. "+
+      "Türme mit ★ haben eine offene Skill-Wahl. Wirtschaft: Tab ⛏ unten (Taste B).</p>";
     return;
   }
   var s=G.sel,html="";
@@ -9266,7 +10937,8 @@ function renderInspector(){
     html+="<h3>Inspektor</h3><p class='info-name'>🏰 Festung</p>"+
       "<p class='info-sub'>Zeitalter: <b>"+ERAS[s.era].short+"</b>. Das HQ-Upgrade schaltet das nächste Zeitalter für alle Türme frei (Era-Cap), erhöht HP und Income.</p>"+
       "<div class='kv'><span>HP</span><b>"+Math.ceil(s.hp)+" / "+s.maxHp+"</b>"+
-      "<span>Income</span><b>+"+ERAS[s.era].income.toFixed(1)+"/s</b>"+
+      "<span>Income</span><b>+"+economyIncome().toFixed(1)+"/s"+(foodBonusActive()?" (🌾 Bonus)":"")+"</b>"+
+      "<span>Wirtschaft</span><b>"+G.eco.length+" Abbau · "+G.storages.length+" Lager · "+G.carriers.length+" Transporte</b>"+
       "<span>Mauer-Typ</span><b>"+ERAS[s.era].wall+"</b></div>";
     if(s.hp<s.maxHp)html+="<div class='rowbtns'><button class='btn small' id='inspRepair'>🔧 Reparieren ("+repairCost(s)+")</button></div>";
   }else if(s.kind==="wall"){
@@ -9278,6 +10950,44 @@ function renderInspector(){
       "<div class='rowbtns'>"+
       (s.hp<s.maxHp?"<button class='btn small' id='inspRepair'>🔧 Reparieren ("+repairCost(s)+")</button>":"")+
       "<button class='btn small danger' id='inspSell'>Verkaufen (+"+Math.round(s.invested*0.6)+")</button></div>";
+  }else if(s.kind==="eco"){
+    var edef=ECO_DEFS[s.type],eres=edef.res;
+    html+="<h3>Inspektor</h3><p class='info-name'>"+edef.icon+" "+ecoName(s.type)+"</p>"+
+      "<p class='info-sub'>"+edef.desc+"<br>Arbeiter bauen sichtbar ab, der Stapel wächst, "+
+      CARRIER_NAME[G.hq.era]+" bringen je "+LOAD_SIZE[G.hq.era]+" "+RES[eres].name+
+      " ins Vorratslager – erst dann zählen sie.</p>"+
+      "<div class='kv'><span>Ertrag</span><b>+"+nodeYield(s.node).toFixed(2)+" "+RES[eres].icon+"/s</b>"+
+      "<span>Vorkommen</span><b>"+NODE_TYPES[s.node.type].name+" ("+richText(s.node.rich)+")</b>"+
+      "<span>HP</span><b>"+Math.ceil(s.hp)+" / "+s.maxHp+"</b></div>"+
+      "<p class='info-sub' id='inspDyn'>"+ecoDynText(s)+"</p>"+
+      "<div class='rowbtns'>"+
+      (s.hp<s.maxHp?"<button class='btn small' id='inspRepair'>🔧 Reparieren ("+repairCost(s)+")</button>":"")+
+      "<button class='btn small danger' id='inspSell'>Verkaufen (+"+Math.round(s.invested*0.6)+")</button></div>";
+  }else if(s.kind==="storage"){
+    html+="<h3>Inspektor</h3><p class='info-name'>📦 "+ecoName("storage")+"</p>"+
+      "<p class='info-sub'>"+ECO_DEFS.storage.desc+"</p>"+
+      "<div class='kv'><span>HP</span><b>"+Math.ceil(s.hp)+" / "+s.maxHp+"</b>"+
+      ERA_RES[G.hq.era].map(function(r){
+        return "<span>"+RES[r].icon+" "+RES[r].name+"</span><b>"+Math.floor(G.res[r]||0)+"</b>";
+      }).join("")+"</div>"+
+      "<p class='info-sub' id='inspDyn'>"+ecoDynText(s)+"</p>"+
+      "<div class='rowbtns'>"+
+      (s.hp<s.maxHp?"<button class='btn small' id='inspRepair'>🔧 Reparieren ("+repairCost(s)+")</button>":"")+
+      (G.storages.length>1?"<button class='btn small danger' id='inspSell'>Verkaufen (+"+Math.round(s.invested*0.6)+")</button>":"")+
+      "</div>";
+  }else if(s.kind==="node"){
+    var ndef=NODE_TYPES[s.type],nres=ndef.res,nbuild=RES_BUILDING[nres];
+    html+="<h3>Inspektor</h3><p class='info-name'>"+ndef.icon+" "+ndef.name+"</p>"+
+      "<p class='info-sub'>"+(nodeDepleted(s)?"✕ Dieses Vorkommen ist erschöpft.":
+        "Hier kannst du <b>"+ecoName(nbuild)+"</b> bauen (Tab ⛏ Wirtschaft). Arbeiter bauen "+
+        RES[nres].name+" ab, "+CARRIER_NAME[G.hq.era]+" bringen ihn ins Vorratslager.")+"</p>"+
+      "<div class='kv'><span>Ressource</span><b>"+RES[nres].icon+" "+RES[nres].name+"</b>"+
+      "<span>Qualität</span><b>"+richText(s.rich)+"</b>"+
+      "<span>Ertrag</span><b>+"+nodeYield(s).toFixed(2)+" "+RES[nres].icon+"/s</b>"+
+      "<span>Baukosten</span><b>"+costPlainText(ecoCostObj(nbuild))+"</b></div>"+
+      "<p class='info-sub' id='inspDyn'>"+ecoDynText(s)+"</p>"+
+      (nodeDepleted(s)?"":"<div class='rowbtns'><button class='btn small primary' id='inspBuildEco'>"+
+        ECO_DEFS[nbuild].icon+" "+ecoName(nbuild)+" hier bauen</button></div>");
   }else{
     var d=TOWERS[s.type],st=towerStats(s);
     var prevXp=xpForLevel(s.level),frac=s.level>=30?1:clamp((s.xp-prevXp)/Math.max(1,s.xpToNext-prevXp),0,1);
@@ -9306,7 +11016,13 @@ function renderInspector(){
     html+="<button class='btn small danger' id='inspSell'>Verkaufen (+"+Math.round(s.invested*0.6)+")</button></div>";
   }
   el.innerHTML=html;
-  var rb=$("inspRepair"),sb=$("inspSell"),kb=$("inspSkill"),mb=$("inspModern");
+  var rb=$("inspRepair"),sb=$("inspSell"),kb=$("inspSkill"),mb=$("inspModern"),bb=$("inspBuildEco");
+  if(bb)bb.addEventListener("click",function(){
+    var type=RES_BUILDING[NODE_TYPES[s.type].res];
+    G.shopTab="eco";
+    if(G.build!==type)setBuild(type);else renderShop();
+    buildAt(s.cx,s.cy);
+  });
   if(rb)rb.addEventListener("click",function(){repairStructure(s);});
   if(sb)sb.addEventListener("click",function(){sellStructure(s);});
   if(kb)kb.addEventListener("click",function(){openSkillChoice(s);});
@@ -9338,7 +11054,23 @@ function openSkillChoice(t){
 function setBuild(type){
   if(menuOpen||!G)return;
   G.build=G.build===type?null:type;
-  renderShop();updateHover();
+  if(G.build)G.shopTab=(isEcoBuild(G.build)||G.build==="storage")?"eco":"def";
+  if(G.build){
+    var cost=buildCostObj(G.build);
+    if(isEcoBuild(G.build)){
+      var res=ECO_DEFS[G.build].res;
+      toast(ECO_DEFS[G.build].icon+" "+ecoName(G.build)+" ("+costPlainText(cost)+") – auf "+
+        NODE_TYPES[RES_NODE[res]].icon+" "+NODE_TYPES[RES_NODE[res]].name+
+        " klicken (leuchtet grün), Ertrag ca. +"+
+        (NODE_TYPES[RES_NODE[res]].yield*ERA_YIELD_MUL[G.hq.era]).toFixed(2)+" "+RES[res].icon+"/s");
+    }else if(G.build==="storage"){
+      toast("📦 "+ecoName("storage")+" ("+costPlainText(cost)+") – 2×2 freie Felder klicken, "+
+        "nah an Abbaugebäuden = kürzere Transportwege");
+    }else{
+      toast(buildDisplayName(G.build)+" ("+costPlainText(cost)+") – aufs Feld klicken, Shift = mehrfach");
+    }
+  }
+  renderShop();updateHover();refreshNodeHighlights();
 }
 $("btnWave").addEventListener("click",startWave);
 $("btnHQ").addEventListener("click",function(){audio();upgradeHQ();});
@@ -9369,11 +11101,22 @@ document.addEventListener("keydown",function(ev){
   if(menuOpen)return;
   if(k>="1"&&k<="6")setBuild(TOWER_ORDER[Number(k)-1]);
   else if(k==="w")setBuild("wall");
+  else if(k==="b"){
+    G.shopTab=G.shopTab==="eco"?"def":"eco";
+    renderShop();updateHover();
+    toast(G.shopTab==="eco"?"⛏ Wirtschaft: Abbaugebäude auf Vorkommen + Vorratslager":"⚔ Verteidigung: Türme und Mauern");
+  }
+  else if(k==="l")setBuild("storage");
+  else if(k==="7"||k==="8"||k==="9"||k==="0"){
+    var ecoTypes=ecoTypesForEra(G.hq.era);
+    var idx=k==="0"?3:Number(k)-7;
+    if(ecoTypes[idx])setBuild(ecoTypes[idx]);
+  }
   else if(k==="q")cam.tAz+=0.45;
   else if(k==="e")cam.tAz-=0.45;
   else if(k==="r"&&G.sel)repairStructure(G.sel);
   else if(k==="x"&&G.sel)sellStructure(G.sel);
-  else if(k==="escape"){G.build=null;selectStruct(null);renderShop();updateHover();}
+  else if(k==="escape"){G.build=null;selectStruct(null);renderShop();updateHover();refreshNodeHighlights();}
   else if(k==="enter"&&!G.waveActive)startWave();
 });
 
@@ -9398,8 +11141,8 @@ function startMode(mode){
   camHome();
   cam.target.copy(cam.tTarget);cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
   toast(mode==="front"?
-    "Verteidige Festung und Stadt dahinter! Die Stadt zahlt dir laufend Credits.":
-    "Baue deine ersten Türme und Mauern, dann starte Welle 1!");
+    "Verteidige Festung und Stadt! Wirtschaft (Taste B): Steinbruch auf 🪨, Holzfäller auf 🌲, Farm auf 🌾 – Karren liefern ins 📦 Vorratslager.":
+    "Baue Türme und Mauern – und Wirtschaft (Taste B): Steinbruch auf 🪨 Felsen, Holzfäller auf 🌲 Wald, Farm auf 🌾 Feld. Karren liefern ins 📦 Vorratslager!");
 }
 $("modeCenter").addEventListener("click",function(){startMode("center");});
 $("modeFront").addEventListener("click",function(){startMode("front");});
@@ -9414,13 +11157,29 @@ $("btnReset").addEventListener("click",function(){
 function buildDemo(){
   newGame("center",true);
   G.credits=99999;
-  createTower("mg",31,18);createTower("flak",66,18);
-  createTower("at",31,52);createTower("arti",66,52);
-  createTower("tesla",48,17);createTower("rail",48,53);
+  [["mg",31,18],["flak",66,18],["at",31,52],["arti",66,52],
+   ["tesla",48,17],["rail",48,53]].forEach(function(t){
+    if(!nodeAt(t[1],t[2])&&canBuild(t[1],t[2]))createTower(t[0],t[1],t[2]);
+  });
   for(var x=31;x<=67;x++){
-    if(x!==48&&x!==49){createWall(x,19);createWall(x,51);}
+    if(x!==48&&x!==49){
+      if(canBuild(x,19))createWall(x,19);
+      if(canBuild(x,51))createWall(x,51);
+    }
   }
-  for(var y=20;y<=50;y++){createWall(31,y);createWall(67,y);}
+  for(var y=20;y<=50;y++){
+    if(canBuild(31,y))createWall(31,y);
+    if(canBuild(67,y))createWall(67,y);
+  }
+  /* Demo-Wirtschaft: Steinbruch + Farm mit Arbeitern und Karren */
+  var demoSlots=["A","C","B"];
+  demoSlots.forEach(function(slot){
+    var node=G.nodes.filter(function(n){return n.slot===slot&&!n.occupiedBy;})[0];
+    if(node){
+      var b=createEcoBuilding(node,0);
+      b.stock=LOAD_SIZE[1]+6;
+    }
+  });
   G.towers.forEach(function(t,i){t.level=1+i;t.skills=i%2?["double"]:[];rebuildTowerMesh(t);});
   var demoTypes=["schwert","knight","archer","cavalry","ram","siege","catapult","monk","schwert","knight"];
   demoTypes.forEach(function(type,i){
@@ -9459,6 +11218,11 @@ function animate(now){
         if(t.head)t.head.rotation.y=-t.angle;
         if(t.mesh.userData.orbiters)t.mesh.userData.orbiters.rotation.y+=dt*1.9;
       });
+      /* Wirtschaft als Kulisse: Arbeiter hacken, Karren fahren zum Lager */
+      G.eco.forEach(function(b){
+        if(b.stock<LOAD_SIZE[G.hq.era])b.stock+=nodeYield(b.node)*dt;
+      });
+      updateEconomy(dt,false);
     }
     /* Welt-Animationen laufen immer */
     waterUniforms.uTime.value=elapsed;
