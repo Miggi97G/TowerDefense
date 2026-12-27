@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Zone Defense 3D — Festung in der Mitte</title>
+<title>Azure Tower Defense 3D — 50 Wellen, Held & Ultimate-Türme</title>
 <!--
   ZONE DEFENSE 3D · Festungs-Verteidigung (Three.js / WebGL)
   Kreuzförmige Karte wie auf der Vorlage: Festung mit Häusern in der Mitte,
@@ -67,6 +67,13 @@
   .kv span{color:var(--muted)} .kv b{font-variant-numeric:tabular-nums;text-align:right}
   .rowbtns{display:flex;gap:6px;flex-wrap:wrap}.rowbtns .btn{flex:1 1 auto}
   #btnPanelToggle{display:none}
+  .diff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 14px}
+  .diff-btn{border:2px solid var(--line);background:rgba(0,0,0,.32);border-radius:11px;padding:10px;text-align:left;color:var(--ink)}
+  .diff-btn b{font-size:15px;display:block}.diff-btn span{font-size:12px;color:var(--muted);line-height:1.4;display:block}
+  .diff-btn.sel{border-color:var(--accent);background:rgba(84,84,36,.9);box-shadow:0 0 0 1px var(--accent)}
+  .hero-box,.ult-box{margin-top:11px;border-top:1px solid var(--line);padding-top:10px}
+  .hero-box .kv,.ult-box .kv{margin-bottom:7px}
+  #buildbar{width:min(97vw,980px)}
 
   /* Bau-Leiste unten */
   #buildbar{position:fixed;left:50%;transform:translateX(-50%);z-index:20;
@@ -172,9 +179,11 @@
   <button class="btn primary" id="btnWave" style="width:100%">▶ Welle 1 starten</button>
   <p class="preview" id="wavePreview"></p>
   <section id="inspector"></section>
+  <section class="hero-box" id="heroBox"></section>
+  <section class="ult-box" id="ultBox"></section>
 </aside>
 
-<div id="buildHint" class="plate"><b>Karte:</b> Festung in der Mitte, Schluchten aus <b>Nord, Süd, Ost und West</b>, Wasser in den vier Ecken.<br>
+<div id="buildHint" class="plate"><b>Azure-Karte:</b> Weltenbaum-Festung in der Mitte, verzweigte Schluchten aus <b>Nord, Süd, Ost und West</b> – die Wege fächern sich an den Kreuzungen auf. Wasser in den vier Ecken.<br>
 <b>Bauen:</b> Turm unten wählen, dann aufs Gras neben einer Schlucht klicken. Auf Wegen, Wasser und dem Festungsplatz kann nicht gebaut werden.<br>
 <b>Kamera:</b> Ziehen dreht, Rechtsziehen schwenkt, Mausrad zoomt. <b>F</b> = nächste Welle, <b>Space</b> = Pause.</div>
 
@@ -191,8 +200,10 @@
 
 <div class="overlay" id="menuOverlay">
   <div class="sheet">
-    <h2>Zone Defense <span class="d3">3D</span></h2>
-    <p class="lead">Deine <b>Festung</b> steht auf dem Platz in der Kartenmitte, umringt von kleinen Häusern. Aus allen vier Himmelsrichtungen führt eine <b>Schlucht</b> von aussen zur Festung – dort kommen die Gegner durch. Die vier Kartenecken sind <b>Wasser</b>, dazwischen liegt grünes Grasland. Baue deine Türme entlang der Schluchten, halte Welle für Welle stand und lass die Festung nicht fallen.</p>
+    <h2>Azure Tower Defense <span class="d3">3D</span></h2>
+    <p class="lead">Wie <b>Azure TD</b> aus Warcraft 3: The Frozen Throne – nur in Low-Poly-Voxel. Deine <b>Festung mit Weltenbaum</b> steht in der Kartenmitte. Aus allen vier Seiten strömen Gegner durch <b>verzweigte Schluchten</b>, die sich an Kreuzungen auffächern. Halte <b>50 Wellen</b> stand, trainiere deinen <b>Helden</b>, erforsche für 4'000 Gold die <b>Ultimate-Technologie</b> und schalte Astral- und Orakel-Türme frei.</p>
+    <h3 style="margin:0 0 2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Schwierigkeit wählen</h3>
+    <div class="diff-grid" id="diffGrid"></div>
     <div class="dirlegend">
       <div><b style="color:#ffb03a">✕ Norden</b><br>Spawn oben, Schlucht nach Süden</div>
       <div><b style="color:#5b8cff">✕ Süden</b><br>Spawn unten, Schlucht nach Norden</div>
@@ -200,8 +211,9 @@
       <div><b style="color:#37c978">✕ Osten</b><br>Spawn rechts, Schlucht nach Westen</div>
     </div>
     <div class="howto">
-      <b>So spielst du:</b> Turm in der Leiste unten wählen (oder Taste <b>1–4</b>) und aufs Gras neben einer Schlucht klicken. <b>Welle starten</b> bringt Gegner aus den markierten Richtungen – ab Welle 3 greifen alle vier Seiten an. Kills geben <b>Gold</b>, jede geschaffte Welle einen Bonus. Türme anklicken zum <b>Aufrüsten</b> (bis Stufe 3) oder Verkaufen.<br>
-      <b>Gegner:</b> Läufer sind schnell und schwach, Soldaten der Standard, Gepanzerte schlucken viel, und jede 10. Welle kommt ein <b>Boss</b> mit enormen Lebenspunkten. Wer die Festung erreicht, zieht ihr Lebenspunkte ab – bei 0 ist das Spiel vorbei.<br>
+      <b>So spielst du:</b> Turm unten wählen (Tasten <b>1–6</b>) und aufs Gras neben einer Schlucht klicken. <b>Welle starten</b> bringt Gegner – ab Welle 3 aus allen vier Seiten, auf <b>aufgefächerten Wegen</b>. Kills geben <b>Gold</b> (je nach Schwierigkeit), jede Welle einen Bonus. Türme bis <b>Stufe 5</b> aufrüsten, Verkauf gibt <b>50 % zurück</b>.<br>
+      <b>Held:</b> Für 150 Gold beschwören – er patrouilliert um die Festung, fängt Lecks ab und steigt durch Kills im Level auf (Schaden, Leben, Tempo). Jederzeit für Gold weiter trainieren.<br>
+      <b>Gegner (50 Wellen):</b> Läufer, Soldaten, Gepanzerte, Geister, Reiter und Golems in gemischten Verbänden – jede 5. Welle Mini-Boss, jede 10. ein <b>Riesen-Boss</b>. Wer die Festung erreicht, zieht HP ab – bei 0 ist das Spiel vorbei.<br>
       <b>Kamera:</b> Ziehen = drehen · Rechtsziehen / Shift+Ziehen = schwenken · Mausrad / Pinch = zoomen · <b>Q</b>/<b>E</b> = drehen · <b>F</b> = Welle starten · <b>Space</b> = Pause.
     </div>
     <div class="menu-actions">
@@ -235,18 +247,31 @@ window.addEventListener('error',function(e){errBox.style.display='block';errBox.
 if(typeof THREE==='undefined'){errBox.style.display='block';errBox.textContent='Three.js konnte nicht geladen werden – bitte Verbindung prüfen und Seite neu laden.';return;}
 
 /* ================= DATEN ================= */
-var TOWERS={
-  pfeil:{name:'Pfeilturm',icon:'🏹',cost:50,range:9.5,dmg:9,rate:0.45,color:0x8a6b42,top:0xd8b36a,desc:'Schnell, günstig, gut gegen Läufer.'},
-  kanone:{name:'Kanonenturm',icon:'💣',cost:110,range:10.5,dmg:34,rate:1.7,splash:2.6,color:0x5a5f6b,top:0x2f333b,desc:'Langsam, Flächenschaden gegen Gruppen.'},
-  frost:{name:'Frostturm',icon:'❄',cost:80,range:8.5,dmg:5,rate:0.8,slow:0.45,slowDur:1.6,color:0x7fb6c9,top:0xcfeef7,desc:'Verlangsamt Gegner in Reichweite.'},
-  blitz:{name:'Blitzturm',icon:'⚡',cost:130,range:9.5,dmg:20,rate:1.05,chain:2,color:0x6b5aa8,top:0xffd94d,desc:'Blitz springt auf ein zweites Ziel über.'}
+var DIFFS={
+  leicht:{name:'Leicht',hp:1.0,goldKill:3,startGold:340,desc:'Gegner-HP 100 % · +3 Gold pro Kill · Startgold 340'},
+  normal:{name:'Normal',hp:1.25,goldKill:2,startGold:260,desc:'Gegner-HP 125 % · +2 Gold pro Kill · Startgold 260'},
+  schwer:{name:'Schwer',hp:1.5,goldKill:1,startGold:220,desc:'Gegner-HP 150 % · +1 Gold pro Kill · Startgold 220'},
+  uber:{name:'Uber',hp:2.0,goldKill:1,startGold:200,desc:'Gegner-HP 200 % · +1 Gold pro Kill · Startgold 200 · für Veteranen'}
 };
-var TOWER_KEYS=['pfeil','kanone','frost','blitz'];
+var TOWERS={
+  pfeil:{name:'Pfeilturm',icon:'🏹',cost:50,range:9.5,dmg:9,rate:0.45,color:0x8a6b42,top:0xd8b36a,desc:'Basis. Schaden 9 · Reichweite 9.5 · 2.2 Schuss/s. Schnell & günstig.'},
+  kanone:{name:'Feuerturm',icon:'🔥',cost:110,range:10.5,dmg:34,rate:1.7,splash:2.6,color:0x8a3b26,top:0xff7a2e,desc:'Feuer. Schaden 34 · Reichweite 10.5 · Splash 2.6. Flächenbrand gegen Gruppen.'},
+  frost:{name:'Eisturm',icon:'❄',cost:80,range:9.0,dmg:6,rate:0.7,slow:0.45,slowDur:1.8,color:0x7fb6c9,top:0xcfeef7,desc:'Eis. Schaden 6 · Reichweite 9.0 · Slow 45 % (1.8 s), wirkt auf Gruppen ums Ziel.'},
+  blitz:{name:'Blitzturm',icon:'⚡',cost:130,range:12.5,dmg:26,rate:1.05,chain:2,color:0x6b5aa8,top:0xffd94d,desc:'Blitz. Schaden 26 · Reichweite 12.5 (hoch) · Kette auf 2 Ziele. Einzelziel-Spezialist.'},
+  astral:{name:'Astral-Turm',icon:'✦',cost:900,range:13,dmg:120,rate:0.9,splash:2.2,chain:3,ult:true,color:0x3a6ea8,top:0x9fe8ff,desc:'ULTIMATE. Schaden 120 · Reichweite 13 · Splash 2.2 + Kette 3. Allrounder gegen alles.'},
+  orakel:{name:'Blitz-Orakel',icon:'🔮',cost:1200,range:15,dmg:210,rate:1.4,chain:5,ult:true,color:0x5a2e8a,top:0xe0aaff,desc:'ULTIMATE (Lightning Oracle). Schaden 210 · Reichweite 15 · Kette 5. Vernichtet Bosse.'}
+};
+var TOWER_KEYS=['pfeil','kanone','frost','blitz','astral','orakel'];
+var MAXLVL=5, TOTAL_WAVES=50;
 var ETYPES={
-  laeufer:{hp:26,speed:3.4,gold:6,dmg:4,scale:0.8,color:0xe0a33e,body:0xc9862f},
-  soldat:{hp:62,speed:2.1,gold:9,dmg:7,scale:1,color:0x9db35a,body:0x77873f},
-  gepanzert:{hp:190,speed:1.35,gold:16,dmg:12,scale:1.15,color:0x8d99a8,body:0x626d7c},
-  boss:{hp:2600,speed:0.95,gold:250,dmg:40,scale:2.1,color:0xb03a2e,body:0x7e2418}
+  laeufer:{hp:26,speed:3.4,gold:6,dmg:4,scale:0.8,color:0xe0a33e,body:0xc9862f,label:'Läufer'},
+  soldat:{hp:62,speed:2.1,gold:9,dmg:7,scale:1,color:0x9db35a,body:0x77873f,label:'Soldat'},
+  gepanzert:{hp:190,speed:1.35,gold:16,dmg:12,scale:1.15,color:0x8d99a8,body:0x626d7c,label:'Gepanzerter'},
+  geist:{hp:95,speed:2.7,gold:13,dmg:8,scale:0.95,color:0xbfeaff,body:0x7fb6c9,label:'Geist'},
+  reiter:{hp:150,speed:2.9,gold:15,dmg:10,scale:1.1,color:0xc95a8a,body:0x9c3f68,label:'Reiter'},
+  golem:{hp:520,speed:1.05,gold:28,dmg:18,scale:1.45,color:0x8a8578,body:0x6e6a5e,label:'Golem'},
+  miniboss:{hp:1500,speed:1.0,gold:120,dmg:25,scale:1.7,color:0x7a2e8a,body:0x54205e,label:'Mini-Boss'},
+  boss:{hp:2600,speed:0.95,gold:250,dmg:40,scale:2.1,color:0xb03a2e,body:0x7e2418,label:'BOSS'}
 };
 var DIRS=[
   {id:'N',name:'Norden',color:0xffb03a,css:'#ffb03a',sx:0,sz:-31,vx:0,vz:1},
@@ -255,14 +280,41 @@ var DIRS=[
   {id:'O',name:'Osten',color:0x37c978,css:'#37c978',sx:31,sz:0,vx:-1,vz:0}
 ];
 var MAP=32, ARM=9.5, PATHW=4.6, PLAZA=8.2, CELL=2;
+/* Verzweigte Wege (Azure): Stamm -> Auffächerung an der Kreuzung -> Platz */
+function branchPath(dir,variant){
+  var s=(variant%3)-1; /* -1 links, 0 mitte, 1 rechts */
+  if(dir.id==='N')return [{x:dir.sx,z:dir.sz},{x:s*1.5,z:-22},{x:s*6.2,z:-14.5},{x:s*2.2,z:-9.5},{x:0,z:-5.5},{x:0,z:0}];
+  if(dir.id==='S')return [{x:dir.sx,z:dir.sz},{x:s*1.5,z:22},{x:s*6.2,z:14.5},{x:s*2.2,z:9.5},{x:0,z:5.5},{x:0,z:0}];
+  if(dir.id==='W')return [{x:dir.sx,z:dir.sz},{x:-22,z:s*1.5},{x:-14.5,z:s*6.2},{x:-9.5,z:s*2.2},{x:-5.5,z:0},{x:0,z:0}];
+  return [{x:dir.sx,z:dir.sz},{x:22,z:s*1.5},{x:14.5,z:s*6.2},{x:9.5,z:s*2.2},{x:5.5,z:0},{x:0,z:0}];
+}
+function distToSeg(px,pz,ax,az,bx,bz){
+  var dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1;
+  var tt=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/L2));
+  var cx=ax+tt*dx,cz=az+tt*dz;return Math.hypot(px-cx,pz-cz);
+}
+function nearBranchPath(x,z,pad){
+  for(var di=0;di<DIRS.length;di++)for(var v=0;v<3;v++){
+    var pts=branchPath(DIRS[di],v);
+    for(var i=0;i<pts.length-1;i++){
+      if(distToSeg(x,z,pts[i].x,pts[i].z,pts[i+1].x,pts[i+1].z)<PATHW*0.62+(pad||0))return true;
+    }
+  }
+  return false;
+}
 
 /* ================= STATE ================= */
 var S=null;
 function newState(){
   return {gold:260,wave:0,hp:100,maxHp:100,kills:0,earned:0,towers:[],enemies:[],projs:[],parts:[],
     waveActive:false,spawnQueue:[],spawnT:0,paused:false,speed:1,over:false,started:false,
-    buildSel:null,selTower:null,shake:0,time:0};
+    buildSel:null,selTower:null,shake:0,time:0,diff:'normal',ult:false,won:false,
+    hero:null,heroKills:0};
 }
+var heroMesh=null, torchLights=[], portalRings=[], ambientFx=[];
+function heroStats(h){return {dmg:14+(h.lvl-1)*7,range:5.2+(h.lvl-1)*0.25,rate:Math.max(0.35,0.65-(h.lvl-1)*0.03),speed:5.2+(h.lvl-1)*0.2,hp:220+(h.lvl-1)*70};}
+function heroTrainCost(h){return 120+h.lvl*90;}
+function heroSummonCost(){return 150;}
 S=newState();
 
 /* ================= AUDIO (winzig, synthetisch) ================= */
@@ -401,6 +453,10 @@ function buildWorld(){
   plazaIn.position.y=0.56;plazaIn.receiveShadow=true;worldGroup.add(plazaIn);
 
   buildFortress(worldGroup);
+  buildWorldTree(worldGroup);
+  buildPortals(worldGroup);
+  buildFlowersAndDetails(worldGroup);
+  buildClouds(worldGroup);
   /* Kleine Häuser rund um den Platz (wie auf der Vorlage) */
   var houseSpots=[[-6.4,-6.4],[6.4,-6.4],[-6.4,6.4],[6.4,6.4],[0,-6.8],[-6.8,0],[6.8,0],[0,6.8]];
   houseSpots.forEach(function(p,i){buildHouse(worldGroup,p[0],p[1],i);});
@@ -431,6 +487,67 @@ function onPath(x,z,pad){
   if(Math.abs(x)<p&&Math.abs(z)>PLAZA-1)return true;
   if(Math.abs(z)<p&&Math.abs(x)>PLAZA-1)return true;
   return false;
+}
+function buildWorldTree(parent){
+  var g=new THREE.Group();g.position.set(0,0.9,-4.6);parent.add(g);
+  box(1.1,3.2,1.1,0x6e4a2c,0,1.6,0,g);
+  box(3.6,2.2,3.6,0x2e7d46,0,4.4,0,g);
+  box(2.6,1.8,2.6,0x3f9e57,0,6.2,0,g);
+  box(1.6,1.3,1.6,0x57b96b,0,7.7,0,g);
+  for(var i=0;i<7;i++){var a=i/7*Math.PI*2;box(0.34,0.34,0.34,0xffd94d,Math.cos(a)*1.7,4.1+((i%3)*0.5),Math.sin(a)*1.7,g,false);}
+}
+function buildPortals(parent){
+  portalRings=[];
+  DIRS.forEach(function(d){
+    var g=new THREE.Group();g.position.set(d.sx*0.97,2.6,d.sz*0.97);parent.add(g);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,0.28,8,20),new THREE.MeshStandardMaterial({color:d.color,flatShading:true,emissive:d.color,emissiveIntensity:0.7,roughness:0.4}));
+    if(d.vz!==0)ring.rotation.x=0; else ring.rotation.y=Math.PI/2;
+    ring.castShadow=true;g.add(ring);portalRings.push(ring);
+    var core=new THREE.Mesh(new THREE.CircleGeometry(1.9,16),new THREE.MeshBasicMaterial({color:d.color,transparent:true,opacity:0.28,side:THREE.DoubleSide}));
+    if(d.vx!==0)core.rotation.y=Math.PI/2;
+    g.add(core);
+    box(1,1.6,1,0x776852,-3.1,-1.8,0,g);box(1,1.6,1,0x776852,3.1,-1.8,0,g);
+  });
+}
+function buildFlowersAndDetails(parent){
+  var cols=[0xff6b9d,0xffd94d,0xffffff,0xc084fc,0xff8c42];
+  for(var i=0;i<190;i++){
+    var fx=rr(-MAP+1,MAP-1),fz=rr(-MAP+1,MAP-1);
+    if(!(Math.abs(fx)<ARM-0.5||Math.abs(fz)<ARM-0.5))continue;
+    if(Math.abs(fx)<PLAZA+1.2&&Math.abs(fz)<PLAZA+1.2)continue;
+    if(onPath(fx,fz,1.6)||nearBranchPath(fx,fz,0.4))continue;
+    box(0.13,0.5,0.13,0x3f7d2e,fx,0.85,fz,parent,false);
+    box(0.34,0.22,0.34,cols[i%cols.length],fx,1.12,fz,parent,false);
+  }
+  /* Laternen entlang der Wege */
+  DIRS.forEach(function(d){
+    [13,21].forEach(function(tt){
+      [-1,1].forEach(function(s){
+        var horiz=(d.vz===0);
+        var lx=horiz?(d.sx>0?tt:-tt):s*(PATHW+1.8);
+        var lz=horiz?s*(PATHW+1.8):(d.sz>0?tt:-tt);
+        box(0.22,1.7,0.22,0x4a3826,lx,1.45,lz,parent,false);
+        var lamp=box(0.5,0.5,0.5,0xffc46b,lx,2.45,lz,parent,false);
+        lamp.material=new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xff9d2e,emissiveIntensity:0.9,flatShading:true});
+      });
+    });
+  });
+  /* Schmetterlinge / Glühwürmchen als Ambient-FX */
+  ambientFx=[];
+  for(var b=0;b<14;b++){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.08,0.42),new THREE.MeshBasicMaterial({color:cols[b%cols.length]}));
+    m.position.set(rr(-16,16),rr(2,4.5),rr(-16,16));parent.add(m);
+    ambientFx.push({m:m,ph:rr(0,6.28),cx:m.position.x,cz:m.position.z});
+  }
+}
+function buildClouds(parent){
+  for(var i=0;i<9;i++){
+    var g=new THREE.Group();g.position.set(rr(-55,55),rr(20,30),rr(-55,55));parent.add(g);
+    var cm=new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1,transparent:true,opacity:0.92});
+    [[0,0,0,7,2,4.5],[4,0.4,0.5,5,1.7,3.6],[-4,0.2,-0.4,4.4,1.5,3.2]].forEach(function(c){
+      var mm=new THREE.Mesh(new THREE.BoxGeometry(c[3],c[4],c[5]),cm);mm.position.set(c[0],c[1],c[2]);g.add(mm);});
+    g.userData.cloud=true;ambientFx.push({m:g,ph:rr(0,6),cloud:true});
+  }
 }
 function buildTree(parent,x,z){
   var g=new THREE.Group();g.position.set(x,0.6,z);parent.add(g);
@@ -475,6 +592,17 @@ function buildFortress(parent){
   [[-1.6,5.6],[1.6,5.6],[0,3.4]].forEach(function(p){box(0.6,0.85,0.14,0xffe9a3,p[0],p[1],1.66,g,false);});
   /* Zinnen */
   for(var i=-3;i<=3;i+=1.5){box(0.7,0.6,0.5,stoneD,i,4.7,3.1,g);box(0.7,0.6,0.5,stoneD,i,4.7,-3.1,g);}
+  /* Fackeln mit echtem Licht */
+  torchLights=[];
+  [[-3.4,3.6],[3.4,3.6],[-3.6,-3.4],[3.6,-3.4]].forEach(function(pp){
+    box(0.16,0.9,0.16,0x4a3826,pp[0],5.6,pp[1],g,false);
+    var fl=box(0.42,0.55,0.42,0xff9d2e,pp[0],6.3,pp[1],g,false);
+    fl.material=new THREE.MeshStandardMaterial({color:0xff9d2e,emissive:0xff6a00,emissiveIntensity:1.6,flatShading:true});
+    var pl=new THREE.PointLight(0xff9d4d,0.85,13);pl.position.set(pp[0],6.4,pp[1]);g.add(pl);torchLights.push(pl);
+  });
+  /* Banner + Marktstand auf dem Platz */
+  box(0.14,2.2,0.14,0x5a4632,-5.6,1.1,4.6,g,false);
+  var ban=box(1.7,0.7,0.06,0x2e7d46,-4.7,1.9,4.6,g,false);ban.castShadow=false;
   return g;
 }
 
@@ -499,6 +627,15 @@ function towerModel(type,lvl){
     box(0.3,1.2,0.3,0x3c3555,0,topY+0.5,0,g);
     var orb=new THREE.Mesh(new THREE.OctahedronGeometry(0.5),new THREE.MeshStandardMaterial({color:def.top,flatShading:true,roughness:0.3,emissive:0xffd94d,emissiveIntensity:0.7}));
     orb.position.y=topY+1.35;orb.castShadow=true;g.add(orb);g.userData.spin=orb;
+  }else if(type==='astral'){
+    box(0.4,1.5,0.4,0x274b73,0,topY+0.6,0,g);
+    var st=new THREE.Mesh(new THREE.OctahedronGeometry(0.72),new THREE.MeshStandardMaterial({color:def.top,flatShading:true,roughness:0.2,emissive:0x5ec8e8,emissiveIntensity:0.9}));
+    st.position.y=topY+1.7;st.castShadow=true;g.add(st);g.userData.spin=st;
+    [-1,1].forEach(function(k){var sm=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x9fe8ff,emissiveIntensity:0.8,flatShading:true}));sm.position.set(k*0.95,topY+0.9,0);g.add(sm);});
+  }else if(type==='orakel'){
+    box(0.5,1.1,0.5,0x3a205e,0,topY+0.4,0,g);box(0.5,1.1,0.5,0x3a205e,0.8,topY+0.4,0.5,g);box(0.5,1.1,0.5,0x3a205e,-0.8,topY+0.4,-0.5,g);
+    var ob=new THREE.Mesh(new THREE.IcosahedronGeometry(0.68,0),new THREE.MeshStandardMaterial({color:def.top,flatShading:true,roughness:0.2,emissive:0xb26bff,emissiveIntensity:1}));
+    ob.position.y=topY+1.8;ob.castShadow=true;g.add(ob);g.userData.spin=ob;
   }
   /* Level-Sterne */
   for(var i=0;i<lvl;i++)box(0.34,0.34,0.1,0xe8b23f,-0.5+i*0.5,1.15,1.07,g,false);
@@ -510,13 +647,13 @@ function towerStats(t){
     splash:def.splash||0,slow:def.slow||0,slowDur:def.slowDur||0,chain:def.chain||0};
 }
 function upgradeCost(t){return Math.round(TOWERS[t.type].cost*0.8*t.lvl);}
-function sellValue(t){var v=TOWERS[t.type].cost;for(var i=1;i<t.lvl;i++)v+=Math.round(TOWERS[t.type].cost*0.8*i);return Math.round(v*0.7);}
+function sellValue(t){var v=TOWERS[t.type].cost;for(var i=1;i<t.lvl;i++)v+=Math.round(TOWERS[t.type].cost*0.8*i);return Math.round(v*0.5);}
 
 function canBuild(x,z){
   if(Math.abs(x)>MAP-1.5||Math.abs(z)>MAP-1.5)return {ok:false,why:'Ausserhalb der Karte.'};
   if(!(Math.abs(x)<ARM-0.4||Math.abs(z)<ARM-0.4))return {ok:false,why:'Im Wasser kann nicht gebaut werden.'};
   if(Math.abs(x)<PLAZA+0.6&&Math.abs(z)<PLAZA+0.6)return {ok:false,why:'Festungsplatz – hier stehen Festung und Häuser.'};
-  if(onPath(x,z,0.7))return {ok:false,why:'Auf der Schlucht kann nicht gebaut werden.'};
+  if(onPath(x,z,0.7)||nearBranchPath(x,z,0.2))return {ok:false,why:'Auf dem verzweigten Weg kann nicht gebaut werden.'};
   for(var i=0;i<S.towers.length;i++){
     if(Math.abs(S.towers[i].x-x)<1.6&&Math.abs(S.towers[i].z-z)<1.6)return {ok:false,why:'Platz ist belegt.'};
   }
@@ -524,6 +661,7 @@ function canBuild(x,z){
 }
 function placeTower(type,x,z){
   var def=TOWERS[type];
+  if(def.ult&&!S.ult){toast('🔒 Ultimate-Turm gesperrt – erst Ultimate-Technologie für 4\'000 Gold erforschen (Panel rechts).');return;}
   if(S.gold<def.cost){toast('Nicht genug Gold für '+def.name+' ('+def.cost+' Gold).');return;}
   var chk=canBuild(x,z);if(!chk.ok){toast(chk.why);return;}
   S.gold-=def.cost;
@@ -539,6 +677,10 @@ function enemyModel(type){
   box(0.62*s,0.62*s,0.62*s,0xe8c39a,0,1.85*s,0,g);
   box(0.7*s,0.28*s,0.7*s,d.color,0,2.28*s,0,g);
   if(type==='gepanzert'){box(1.1*s,0.7*s,0.75*s,0xaeb9c6,0,1.15*s,0,g);box(0.78*s,0.3*s,0.78*s,0x39424e,0,2.3*s,0,g);}
+  if(type==='geist'){var gh=box(1*s,1.3*s,1*s,0xdff6ff,0,1.5*s,0,g);gh.material=new THREE.MeshStandardMaterial({color:0xdff6ff,transparent:true,opacity:0.75,flatShading:true});}
+  if(type==='reiter'){box(1.5*s,0.8*s,0.7*s,0x7a5230,0,0.55*s,0,g);box(0.14,1.5,0.14,0x5a4632,0.8*s,1.9*s,0,g);}
+  if(type==='golem'){box(1.4*s,0.5*s,1.1*s,0x4e4a42,0,2.6*s,0,g);box(0.3,0.3,0.3,0x7dd95a,-0.4*s,2.65*s,0.57*s,g,false);box(0.3,0.3,0.3,0x7dd95a,0.4*s,2.65*s,0.57*s,g,false);}
+  if(type==='miniboss'){box(1.3,0.45,1.3,0xe8b23f,0,2.8,0,g);}
   if(type==='boss'){
     box(1.5,0.5,1.5,0x2e2e2e,0,2.75,0,g);
     [-0.8,0.8].forEach(function(k){var h=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.9,4),M(0xd8d3c3));h.position.set(k,3.2,0);h.castShadow=true;g.add(h);});
@@ -554,14 +696,51 @@ function enemyModel(type){
 }
 function spawnEnemy(type,dir){
   var d=ETYPES[type];
-  var hpMul=1+(S.wave-1)*0.22+Math.pow(Math.max(0,S.wave-10),1.6)*0.03;
+  var diff=DIFFS[S.diff]||DIFFS.normal;
+  var hpMul=(1+(S.wave-1)*0.20+Math.pow(Math.max(0,S.wave-10),1.55)*0.028)*diff.hp;
   var lane=rr(-PATHW+1.3,PATHW-1.3);
-  var x=dir.sx!==0?dir.sx:lane, z=dir.sz!==0?dir.sz:lane;
+  var variant=Math.floor(rnd()*3);
+  var path=branchPath(dir,variant);
+  /* Startpunkt mit Lane-Versatz */
+  var x=path[0].x+(dir.sx===0?lane:rr(-0.8,0.8)), z=path[0].z+(dir.sz===0?lane:rr(-0.8,0.8));
   var grp=enemyModel(type);grp.position.set(x,0.7,z);scene.add(grp);
-  if(dir.vx===1)grp.rotation.y=Math.PI/2; if(dir.vx===-1)grp.rotation.y=-Math.PI/2;
-  if(dir.vz===-1)grp.rotation.y=Math.PI;
-  S.enemies.push({type:type,dir:dir,hp:d.hp*hpMul,maxHp:d.hp*hpMul,speed:d.speed,gold:d.gold,
-    dmg:d.dmg,x:x,z:z,grp:grp,slowUntil:0,slowFac:1,walk:rr(0,6),dead:false});
+  S.enemies.push({type:type,dir:dir,hp:d.hp*hpMul,maxHp:d.hp*hpMul,speed:d.speed*(0.92+rnd()*0.16),gold:d.gold,
+    dmg:d.dmg,x:x,z:z,grp:grp,slowUntil:0,slowFac:1,walk:rr(0,6),dead:false,path:path,wp:1,variant:variant});
+}
+function heroModel(){
+  var g=new THREE.Group();
+  box(0.95,1.1,0.6,0x2e5aa8,0,1,0,g);
+  box(0.62,0.62,0.62,0xe8c39a,0,1.95,0,g);
+  box(0.78,0.3,0.78,0xe8b23f,0,2.4,0,g);
+  box(1.15,1.35,0.16,0xc23a28,-0.15,1.25,-0.42,g);
+  var sw=box(0.13,1.45,0.13,0xd8d3c3,0.78,1.35,0.25,g);sw.rotation.z=-0.7;
+  box(0.5,0.14,0.14,0xe8b23f,0.55,1.85,0.25,g,false);
+  var bg=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.2,0.06),new THREE.MeshBasicMaterial({color:0x1a1a1a}));bg.position.y=3.05;g.add(bg);
+  var fg=new THREE.Mesh(new THREE.BoxGeometry(1.54,0.14,0.07),new THREE.MeshBasicMaterial({color:0x7dd95a}));fg.position.y=3.05;fg.position.z=0.01;g.add(fg);
+  g.userData.hpFg=fg;g.userData.hpW=1.54;
+  return g;
+}
+function summonHero(){
+  if(S.hero){toast('Dein Held ist bereits im Feld.');return;}
+  var c=heroSummonCost();if(S.gold<c){toast('Nicht genug Gold – Held kostet '+c+' Gold.');return;}
+  S.gold-=c;
+  S.hero={lvl:1,kills:0,xp:0,x:4.5,z:4.5,hp:220,maxHp:220,cd:0,tx:4.5,tz:4.5,patrol:0,deadT:0};
+  heroMesh=heroModel();heroMesh.position.set(4.5,0.7,4.5);scene.add(heroMesh);
+  beep(700,0.12,'square',0.04);toast('⚔ Held beschworen! Er verteidigt die Festung und steigt durch Kills auf.');
+  updateHUD();renderHero();renderUlt();
+}
+function trainHero(){
+  if(!S.hero)return;var c=heroTrainCost(S.hero);
+  if(S.gold<c){toast('Nicht genug Gold – Training kostet '+c+' Gold.');return;}
+  S.gold-=c;heroLevelUp(true);updateHUD();
+}
+function heroLevelUp(trained){
+  var h=S.hero;if(!h)return;h.lvl++;
+  var st=heroStats(h);h.maxHp=st.hp;h.hp=st.hp;
+  burst(h.x,2.5,h.z,0xe8b23f,16);beep(880,0.15,'sine',0.04);
+  toast('⚔ Held steigt auf Stufe '+h.lvl+' auf! Schaden '+st.dmg+' · Leben '+st.hp+(trained?' (Training)':''));
+  if(heroMesh){scene.remove(heroMesh);heroMesh=heroModel();heroMesh.position.set(h.x,0.7,h.z);scene.add(heroMesh);}
+  renderHero();
 }
 
 /* ================= WELLEN ================= */
@@ -571,16 +750,22 @@ function waveDirs(n){
   return DIRS.slice();
 }
 function waveComp(n){
-  var list=[],count=7+n*3;
+  var list=[],count=Math.min(90,8+n*3);
   var dirs=waveDirs(n);
   for(var i=0;i<count;i++){
     var t='soldat',r=i/count;
-    if(n>=2&&i%5===4)t='laeufer';
+    if(i%5===4)t='laeufer';
     if(n>=4&&i%7===6)t='gepanzert';
-    if(n>=7&&r>0.6&&i%3===0)t='laeufer';
+    if(n>=6&&i%9===5)t='geist';
+    if(n>=9&&i%8===7)t='reiter';
+    if(n>=13&&i%11===9)t='golem';
+    if(n>=22&&r>0.5&&i%4===1)t='geist';
+    if(n>=30&&i%6===3)t='golem';
+    if(n>=38&&i%5===2)t='reiter';
     list.push({type:t,dir:dirs[i%dirs.length]});
   }
-  if(n%10===0){list.push({type:'boss',dir:dirs[0]});if(n>=20)list.push({type:'boss',dir:dirs[2]});}
+  if(n%5===0&&n%10!==0)list.push({type:'miniboss',dir:dirs[n%dirs.length]});
+  if(n%10===0){var nb=1+Math.floor(n/20);for(var b=0;b<nb;b++)list.push({type:'boss',dir:dirs[b%dirs.length]});}
   return list;
 }
 function wavePreviewText(){
@@ -591,12 +776,17 @@ function wavePreviewText(){
   if(cnt.laeufer)parts.push(cnt.laeufer+'× Läufer');
   if(cnt.gepanzert)parts.push(cnt.gepanzert+'× Gepanzerte');
   if(cnt.boss)parts.push('👑 '+cnt.boss+'× BOSS');
-  return '<b>Welle '+n+':</b> '+parts.join(' · ')+'<br>Angriff aus: <b>'+
-    dirs.map(function(d){return '<span style="color:'+d.css+'">'+d.name+'</span>';}).join(', ')+'</b>'+
-    '<br>Bonus bei Sieg: <b>'+(24+n*3)+' Gold</b>';
+  if(cnt.geist)parts.push(cnt.geist+'× Geister');
+  if(cnt.reiter)parts.push(cnt.reiter+'× Reiter');
+  if(cnt.golem)parts.push(cnt.golem+'× Golems');
+  if(cnt.miniboss)parts.push('💀 '+cnt.miniboss+'× Mini-Boss');
+  return '<b>Welle '+n+' / '+TOTAL_WAVES+':</b> '+parts.join(' · ')+'<br>Angriff aus: <b>'+
+    dirs.map(function(d){return '<span style="color:'+d.css+'">'+d.name+'</span>';}).join(', ')+'</b> · Wege fächern sich auf'+
+    '<br>Bonus bei Sieg: <b>'+(24+n*4)+' Gold</b> · Schwierigkeit: <b>'+(DIFFS[S.diff]?DIFFS[S.diff].name:S.diff)+'</b>';
 }
 function startWave(){
   if(S.waveActive||S.over||!S.started)return;
+  if(S.wave>=TOTAL_WAVES){toast('Alle '+TOTAL_WAVES+' Wellen geschafft – Endlos-Modus: Wellen skalieren weiter!');}
   S.wave++;S.spawnQueue=waveComp(S.wave);S.spawnT=0;S.waveActive=true;
   if(S.wave%10===0){showBanner('⚠ BOSS-WELLE '+S.wave+' ⚠');beep(140,0.3,'sawtooth',0.05);}
   else toast('Welle '+S.wave+' – Angriff aus '+waveDirs(S.wave).map(function(d){return d.name;}).join(', ')+'!');
@@ -622,7 +812,7 @@ function hurt(e,dmg,fromTower){
   if(e.dead)return;
   e.hp-=dmg;
   if(e.hp<=0){
-    e.dead=true;S.kills++;S.gold+=e.gold;S.earned+=e.gold;
+    e.dead=true;S.kills++;var gg=e.gold+(DIFFS[S.diff]?DIFFS[S.diff].goldKill:2);S.gold+=gg;S.earned+=gg;e.goldPaid=gg;
     if(fromTower)fromTower.kills++;
     burst(e.x,2,e.z,e.type==='boss'?0xff5030:0xffd94d,e.type==='boss'?26:9);
     sDie();if(e.type==='boss'){S.shake=0.7;showBanner('👑 Boss besiegt! +'+e.gold+' Gold');}
@@ -652,16 +842,22 @@ function update(dt){
       S.spawnT-=gdt;
       if(S.spawnT<=0){var nxt=S.spawnQueue.shift();spawnEnemy(nxt.type,nxt.dir);S.spawnT=S.spawnQueue.length&&S.spawnQueue[0].type==='boss'?1.2:Math.max(0.28,0.85-S.wave*0.02);}
     }
-    /* Gegner bewegen: geradewegs durch die Schlucht zur Festung */
+    /* Gegner bewegen: entlang verzweigter Wege zur Festung */
     for(var i=S.enemies.length-1;i>=0;i--){
       var e=S.enemies[i];
       if(e.dead){scene.remove(e.grp);S.enemies.splice(i,1);continue;}
       var slow=(S.time<e.slowUntil)?e.slowFac:1;
-      var dx=-e.x,dz=-e.z,len=Math.sqrt(dx*dx+dz*dz);
       var step=e.speed*slow*gdt;
       e.walk+=gdt*7*slow;
-      if(len<2.6){
-        /* Festung erreicht */
+      var tgt=e.path?e.path[Math.min(e.wp,e.path.length-1)]:{x:0,z:0};
+      var dx=tgt.x-e.x,dz=tgt.z-e.z,len=Math.sqrt(dx*dx+dz*dz);
+      if(len<0.55){
+        if(e.path&&e.wp<e.path.length-1){e.wp++;continue;}
+        /* Festung erreicht – Held kann letztes Leck noch abfangen */
+        if(S.hero&&Math.hypot(S.hero.x-e.x,S.hero.z-e.z)<6&&S.hero.hp>e.dmg*3){
+          S.hero.hp-=e.dmg*2;hurt(e,heroStats(S.hero).dmg*2,null);S.hero.kills++;
+          if(e.dead){scene.remove(e.grp);S.enemies.splice(i,1);continue;}
+        }
         S.hp-=e.dmg;e.dead=true;scene.remove(e.grp);S.enemies.splice(i,1);
         S.shake=Math.min(0.9,S.shake+0.25);sHit();burst(0,2.5,0,0xe0523d,12);
         toast('Die Festung nimmt Schaden! Noch '+Math.max(0,S.hp)+' HP');
@@ -671,7 +867,9 @@ function update(dt){
       e.x+=dx/len*step;e.z+=dz/len*step;
       e.grp.position.x=e.x;e.grp.position.z=e.z;
       e.grp.position.y=0.7+Math.abs(Math.sin(e.walk))*0.12;
+      e.grp.rotation.y=Math.atan2(dx,dz);
     }
+    updateHero(gdt);
     /* Türme feuern */
     for(var ti=0;ti<S.towers.length;ti++){
       var t=S.towers[ti],st=towerStats(t);
@@ -708,7 +906,10 @@ function update(dt){
           }
         }else{
           hurt(tg,p.dmg,p.from);
-          if(p.slow>0&&!tg.dead){tg.slowFac=1-p.slow;tg.slowUntil=S.time+p.slowDur;}
+          if(p.slow>0){
+            for(var fi=0;fi<S.enemies.length;fi++){var fe=S.enemies[fi];if(fe.dead)continue;
+              if(dist2(tg.x,tg.z,fe.x,fe.z)<=6.8){fe.slowFac=1-p.slow;fe.slowUntil=S.time+p.slowDur;}}
+          }
           if(p.chain>0){
             var chained=0;
             for(var ci=0;ci<S.enemies.length&&chained<p.chain;ci++){
@@ -733,18 +934,51 @@ function update(dt){
     /* Welle fertig? */
     if(S.waveActive&&!S.spawnQueue.length&&!S.enemies.length){
       S.waveActive=false;
-      var bonus=24+S.wave*3;S.gold+=bonus;S.earned+=bonus;
-      toast('Welle '+S.wave+' abgewehrt! Bonus +'+bonus+' Gold');sGold();
+      var bonus=24+S.wave*4;S.gold+=bonus;S.earned+=bonus;
+      if(S.wave>=TOTAL_WAVES&&!S.won){S.won=true;showBanner('🏆 SIEG! Alle '+TOTAL_WAVES+' Wellen gehalten! Endlos geht weiter.');S.gold+=1000;S.earned+=1000;}
+      else toast('Welle '+S.wave+' / '+TOTAL_WAVES+' abgewehrt! Bonus +'+bonus+' Gold');sGold();
       saveBest();updateHUD();updatePanel();
     }
     if(S.enemies.length||S.waveActive)updateHUDLight();
   }
-  /* Wasser leicht bewegen */
+  /* Wasser, Portale, Fackeln, Wolken, Schmetterlinge */
   var wt=performance.now()*0.001;
   if(waterMeshes[1])waterMeshes[1].position.y=-0.18+Math.sin(wt*0.8)*0.05;
+  portalRings.forEach(function(r,i){r.rotation.z+=dt*1.4;r.scale.setScalar(1+Math.sin(wt*2.2+i)*0.05);});
+  torchLights.forEach(function(l,i){l.intensity=0.8+Math.sin(wt*11+i*1.7)*0.22+Math.sin(wt*23+i)*0.1;});
+  ambientFx.forEach(function(f){
+    if(f.cloud){f.m.position.x+=dt*0.55;if(f.m.position.x>62)f.m.position.x=-62;}
+    else{f.m.position.x=f.cx+Math.sin(wt*0.9+f.ph)*2.4;f.m.position.z=f.cz+Math.cos(wt*0.7+f.ph)*2.1;f.m.position.y=2.8+Math.sin(wt*2.4+f.ph)*0.5;f.m.rotation.y=wt*1.5+f.ph;}
+  });
   /* Kamera-Shake */
   if(S.shake>0){S.shake=Math.max(0,S.shake-dt*1.6);
     camera.position.x+=rr(-1,1)*S.shake*0.35;camera.position.y+=rr(-1,1)*S.shake*0.25;}
+}
+function updateHero(gdt){
+  var h=S.hero;if(!h||!heroMesh)return;
+  var st=heroStats(h);
+  if(h.hp<st.hp)h.hp=Math.min(st.hp,h.hp+gdt*3.5);
+  /* Ziel: nächster Gegner zur Festung im Umkreis, sonst Patrouille */
+  var best=null,bd=1e9;
+  for(var i=0;i<S.enemies.length;i++){var en=S.enemies[i];if(en.dead)continue;
+    var d=Math.hypot(en.x,en.z)+Math.hypot(en.x-h.x,en.z-h.z)*0.35;
+    if(Math.hypot(en.x-h.x,en.z-h.z)<16&&d<bd){bd=d;best=en;}}
+  var tx,tz;
+  if(best){tx=best.x;tz=best.z;}
+  else{h.patrol+=gdt*0.45;tx=Math.cos(h.patrol)*5.6;tz=Math.sin(h.patrol)*5.6;}
+  var dx=tx-h.x,dz=tz-h.z,L=Math.hypot(dx,dz);
+  var stopD=best?1.7:0.4;
+  if(L>stopD){var sp=st.speed*gdt;h.x+=dx/L*Math.min(sp,L);h.z+=dz/L*Math.min(sp,L);heroMesh.rotation.y=Math.atan2(dx,dz);}
+  heroMesh.position.x=h.x;heroMesh.position.z=h.z;heroMesh.position.y=0.7+Math.abs(Math.sin(S.time*8))*0.08;
+  h.cd-=gdt;
+  if(best&&L<=st.range&&h.cd<=0){
+    h.cd=st.rate;hurt(best,st.dmg,null);
+    burst(best.x,2,best.z,0xffe1a3,4);
+    if(best.dead){h.kills++;h.xp++;S.heroKills++;
+      if(h.xp>=4+h.lvl*3){h.xp=0;heroLevelUp(false);}else renderHero();}
+    beep(520,0.04,'square',0.012);
+  }
+  if(heroMesh.userData.hpFg){var f=Math.max(0,h.hp/st.hp);heroMesh.userData.hpFg.scale.x=f;heroMesh.userData.hpFg.position.x=-(1-f)*heroMesh.userData.hpW/2;heroMesh.userData.hpFg.material.color.setHex(f>0.4?0x7dd95a:0xe0523d);}
 }
 function loop(){
   requestAnimationFrame(loop);
@@ -764,7 +998,7 @@ function saveBest(){
 }
 function gameOver(){
   S.over=true;saveBest();sHit();
-  document.getElementById('overLead').textContent='Die Festung ist in Welle '+S.wave+' gefallen. Die Gegner sind aus den Schluchten durchgebrochen.';
+  document.getElementById('overLead').textContent='Die Festung ist in Welle '+S.wave+' / '+TOTAL_WAVES+' gefallen ('+(DIFFS[S.diff]?DIFFS[S.diff].name:'')+'). Held-Kills: '+S.heroKills+' · Türme: '+S.towers.length;
   document.getElementById('overStats').innerHTML=
     '<div class="os"><div class="v">'+S.wave+'</div><div class="l">Welle erreicht</div></div>'+
     '<div class="os"><div class="v">'+S.kills+'</div><div class="l">Kills</div></div>'+
@@ -777,9 +1011,10 @@ function resetGame(){
   S.towers.forEach(function(t){scene.remove(t.grp);});
   S.projs.forEach(function(p){scene.remove(p.mesh);});
   S.parts.forEach(function(p){scene.remove(p.mesh);});
-  var keepStarted=S.started;
-  S=newState();S.started=keepStarted;
-  buildWorld();deselect();updateHUD();updatePanel();drawBuildBar();
+  if(heroMesh){scene.remove(heroMesh);heroMesh=null;}
+  var keepStarted=S.started,keepDiff=selectedDiff;
+  S=newState();S.started=keepStarted;S.diff=keepDiff;S.gold=(DIFFS[keepDiff]?DIFFS[keepDiff].startGold:260);
+  buildWorld();deselect();updateHUD();updatePanel();drawBuildBar();renderHero();renderUlt();
 }
 
 /* ================= UI ================= */
@@ -802,39 +1037,72 @@ function updateHUD(){
   if(S.waveActive){bw.disabled=true;bw.textContent='⚔ Welle '+S.wave+' läuft … ('+(S.enemies.length+S.spawnQueue.length)+' Gegner)';}
   else{bw.disabled=false;bw.textContent='▶ Welle '+(S.wave+1)+' starten';}
 }
-function updateHUDLight(){$('stFoes').textContent=S.enemies.length+(S.spawnQueue.length?' +'+S.spawnQueue.length:'');$('stKills').textContent=S.kills;$('stGold').textContent=fmt(S.gold);
+var _lastPanelGold=-1;function updateHUDLight(){$('stFoes').textContent=S.enemies.length+(S.spawnQueue.length?' +'+S.spawnQueue.length:'');$('stKills').textContent=S.kills;$('stGold').textContent=fmt(S.gold);if(S.gold!==_lastPanelGold){_lastPanelGold=S.gold;renderHero();renderUlt();}
   var bw=$('btnWave');if(S.waveActive)bw.textContent='⚔ Welle '+S.wave+' läuft … ('+(S.enemies.length+S.spawnQueue.length)+' Gegner)';}
 function updatePanel(){
-  $('wavePreview').innerHTML=S.waveActive?'Die Welle läuft – halte die Schluchten!':wavePreviewText();
-  renderInspector();
+  $('wavePreview').innerHTML=S.waveActive?'Die Welle läuft – halte die verzweigten Schluchten!':wavePreviewText();
+  renderInspector();renderHero();renderUlt();
 }
 function renderInspector(){
   var el=$('inspector'),t=S.selTower;
-  if(!t){el.innerHTML='<p class="info-sub">Kein Turm ausgewählt. Wähle unten einen Turm zum Bauen oder klicke einen gebauten Turm an, um ihn aufzurüsten.</p>';return;}
+  if(!t){el.innerHTML='<p class="info-sub">Kein Turm ausgewählt. Wähle unten einen Turm zum Bauen oder klicke einen gebauten Turm an (Stufen 1–'+MAXLVL+', Verkauf = 50 % zurück).</p>';return;}
   var st=towerStats(t),def=TOWERS[t.type];
-  var up=t.lvl<3?upgradeCost(t):null;
-  el.innerHTML='<p class="info-name">'+def.icon+' '+def.name+' <span style="color:var(--accent)">Stufe '+t.lvl+'</span></p>'+
+  var up=t.lvl<MAXLVL?upgradeCost(t):null;
+  var extra='';
+  if(st.splash)extra+='<span>Splash-Radius</span><b>'+st.splash.toFixed(1)+'</b>';
+  if(st.slow)extra+='<span>Slow</span><b>'+Math.round(st.slow*100)+' % / '+st.slowDur.toFixed(1)+' s</b>';
+  if(st.chain)extra+='<span>Kettenziele</span><b>'+st.chain+'</b>';
+  var nxt='';
+  if(up!==null){var ns={dmg:def.dmg*(1+t.lvl*0.55),range:def.range+t.lvl*0.7};nxt='<p class="info-sub">Nächste Stufe: Schaden '+Math.round(ns.dmg)+' · Reichweite '+ns.range.toFixed(1)+'</p>';}
+  el.innerHTML='<p class="info-name">'+def.icon+' '+def.name+' <span style="color:var(--accent)">Stufe '+t.lvl+' / '+MAXLVL+'</span></p>'+
     '<p class="info-sub">'+def.desc+'</p>'+
     '<div class="kv"><span>Schaden</span><b>'+Math.round(st.dmg)+'</b>'+
     '<span>Reichweite</span><b>'+st.range.toFixed(1)+'</b>'+
-    '<span>Feuerrate</span><b>'+(1/st.rate).toFixed(1)+' /s</b>'+
-    '<span>Kills</span><b>'+t.kills+'</b></div>'+
+    '<span>Feuerrate</span><b>'+(1/st.rate).toFixed(2)+' /s</b>'+extra+
+    '<span>DPS</span><b>'+Math.round(st.dmg/st.rate)+'</b>'+
+    '<span>Kills</span><b>'+t.kills+'</b></div>'+nxt+
     '<div class="rowbtns">'+
-    (up!==null?'<button class="btn primary" id="btnUp" '+(S.gold<up?'disabled':'')+'>⬆ Aufrüsten ('+up+' Gold)</button>':'<span class="btn" style="text-align:center">Maximale Stufe</span>')+
-    '<button class="btn danger" id="btnSell">Verkaufen (+'+sellValue(t)+' Gold)</button></div>';
+    (up!==null?'<button class="btn primary" id="btnUp" '+(S.gold<up?'disabled':'')+'>⬆ Aufrüsten ('+up+' Gold)</button>':'<span class="btn" style="text-align:center">Maximale Stufe '+MAXLVL+'</span>')+
+    '<button class="btn danger" id="btnSell">Verkaufen 50 % (+'+sellValue(t)+')</button></div>';
   var bu=$('btnUp');if(bu)bu.addEventListener('click',function(){
-    var c=upgradeCost(t);if(S.gold<c||t.lvl>=3)return;
+    var c=upgradeCost(t);if(S.gold<c||t.lvl>=MAXLVL)return;
     S.gold-=c;t.lvl++;scene.remove(t.grp);t.grp=towerModel(t.type,t.lvl);t.grp.position.set(t.x,0.6,t.z);t.grp.rotation.y=0;scene.add(t.grp);
     beep(520,0.09,'square',0.035);toast(def.name+' auf Stufe '+t.lvl+' aufgerüstet!');
-    showRange(t);updateHUD();renderInspector();drawBuildBar();
+    showRange(t);updateHUD();renderInspector();drawBuildBar();renderHero();renderUlt();
   });
   $('btnSell').addEventListener('click',function(){
     S.gold+=sellValue(t);scene.remove(t.grp);
-    S.towers.splice(S.towers.indexOf(t),1);deselect();updateHUD();drawBuildBar();toast(def.name+' verkauft.');
+    S.towers.splice(S.towers.indexOf(t),1);deselect();updateHUD();drawBuildBar();renderHero();renderUlt();toast(def.name+' für 50 % verkauft.');
   });
 }
+function renderHero(){
+  var el=$('heroBox');if(!el)return;var h=S.hero;
+  if(!h){el.innerHTML='<h3>⚔ Held</h3><p class="info-sub">Kein Held im Feld. Er patrouilliert um die Festung, fängt Lecks ab und levelt durch Kills.</p><button class="btn primary" id="btnHero" style="width:100%" '+(S.gold<heroSummonCost()?'disabled':'')+'>⚔ Held beschwören ('+heroSummonCost()+' Gold)</button>';
+    var b=$('btnHero');if(b)b.addEventListener('click',summonHero);return;}
+  var st=heroStats(h);
+  el.innerHTML='<h3>⚔ Held – Stufe '+h.lvl+'</h3><div class="kv"><span>Leben</span><b>'+Math.ceil(h.hp)+' / '+st.hp+'</b><span>Schaden</span><b>'+st.dmg+'</b><span>Reichweite</span><b>'+st.range.toFixed(1)+'</b><span>Tempo</span><b>'+st.speed.toFixed(1)+'</b><span>Held-Kills</span><b>'+h.kills+'</b><span>XP</span><b>'+h.xp+' / '+(4+h.lvl*3)+'</b></div><button class="btn primary" id="btnTrain" style="width:100%" '+(S.gold<heroTrainCost(h)?'disabled':'')+'>⬆ Held trainieren → Stufe '+(h.lvl+1)+' ('+heroTrainCost(h)+' Gold)</button>';
+  var tb=$('btnTrain');if(tb)tb.addEventListener('click',trainHero);
+}
+function renderUlt(){
+  var el=$('ultBox');if(!el)return;
+  if(S.ult){el.innerHTML='<h3>✦ Ultimate-Technologie</h3><p class="info-sub">✅ Erforscht! <b>Astral-Turm</b> (900 Gold) und <b>Blitz-Orakel</b> (1\'200 Gold) sind unten in der Bauleiste freigeschaltet.</p>';return;}
+  el.innerHTML='<h3>✦ Ultimate-Technologie</h3><p class="info-sub">Schaltet die stärksten Türme frei: Astral-Turm (Allrounder) + Blitz-Orakel (Boss-Killer).</p><button class="btn primary" id="btnUlt" style="width:100%" '+(S.gold<4000?'disabled':'')+'>🔬 Ultimate erforschen (4\'000 Gold)</button><p class="info-sub">Noch '+fmt(Math.max(0,4000-S.gold))+' Gold nötig.</p>';
+  var ub=$('btnUlt');if(ub)ub.addEventListener('click',function(){
+    if(S.gold<4000||S.ult)return;S.gold-=4000;S.ult=true;beep(990,0.2,'sine',0.05);
+    showBanner('✦ ULTIMATE-TECHNOLOGIE ERFORSCHT ✦');toast('Astral-Turm & Blitz-Orakel freigeschaltet!');
+    updateHUD();drawBuildBar();renderUlt();});
+}
+var selectedDiff='normal';
+function renderDiffs(){
+  var g=$('diffGrid');if(!g)return;g.innerHTML='';
+  Object.keys(DIFFS).forEach(function(k){var d=DIFFS[k];
+    var b=document.createElement('button');b.className='diff-btn'+(selectedDiff===k?' sel':'');
+    b.innerHTML='<b>'+(k==='uber'?'👑 ':'')+d.name+'</b><span>'+d.desc+'</span>';
+    b.addEventListener('click',function(){selectedDiff=k;S.diff=k;S.gold=d.startGold;renderDiffs();updateHUD();updatePanel();});
+    g.appendChild(b);});
+}
 function towerSVG(type){
-  var c={pfeil:'#d8b36a',kanone:'#3a3f47',frost:'#bfeaff',blitz:'#ffd94d'}[type];
+  var c={pfeil:'#d8b36a',kanone:'#ff7a2e',frost:'#bfeaff',blitz:'#ffd94d',astral:'#9fe8ff',orakel:'#e0aaff'}[type]||'#ccc';
   return '<svg width="38" height="26" viewBox="0 0 38 26"><rect x="12" y="10" width="14" height="13" fill="#8a7a5c"/><rect x="10" y="6" width="18" height="5" fill="#6e6a5e"/><rect x="15" y="0" width="8" height="7" fill="'+c+'"/></svg>';
 }
 function drawBuildBar(){
@@ -842,10 +1110,12 @@ function drawBuildBar(){
   TOWER_KEYS.forEach(function(key,idx){
     var def=TOWERS[key];
     var b=document.createElement('button');
-    b.className='build-btn'+(S.buildSel===key?' sel':'')+(S.gold<def.cost?' cant':'');
-    b.innerHTML=towerSVG(key)+'<span class="nm">'+def.icon+' '+def.name+'</span>'+
-      '<span class="ds">'+def.desc+'</span><span class="cost">'+def.cost+' Gold</span><span class="key">'+(idx+1)+'</span>';
+    var locked=def.ult&&!S.ult;
+    b.className='build-btn'+(S.buildSel===key?' sel':'')+((S.gold<def.cost||locked)?' cant':'');
+    b.innerHTML=towerSVG(key)+'<span class="nm">'+def.icon+' '+def.name+(locked?' 🔒':'')+'</span>'+
+      '<span class="ds">'+def.desc+'</span><span class="cost">'+(locked?'Ultimate nötig':def.cost+' Gold')+'</span><span class="key">'+(idx+1)+'</span>';
     b.addEventListener('click',function(){
+      if(def.ult&&!S.ult){toast('🔒 '+def.name+' braucht die Ultimate-Technologie (4\'000 Gold, Panel rechts).');return;}
       S.buildSel=(S.buildSel===key)?null:key;S.selTower=null;hideRange();drawBuildBar();renderInspector();
       if(S.buildSel)toast(def.name+' gewählt – jetzt aufs Gras neben einer Schlucht klicken.');
     });
@@ -982,11 +1252,15 @@ function drawMinimap(){
     ctx.strokeStyle=d.css;ctx.lineWidth=3;var cx=X(d.sx*0.96),cy=Y(d.sz*0.96);
     ctx.beginPath();ctx.moveTo(cx-6,cy-6);ctx.lineTo(cx+6,cy+6);ctx.moveTo(cx+6,cy-6);ctx.lineTo(cx-6,cy+6);ctx.stroke();
   });
+  /* Verzweigte Wege */
+  ctx.strokeStyle='rgba(255,220,150,.55)';ctx.lineWidth=2;
+  DIRS.forEach(function(d){for(var v=0;v<3;v++){var pts=branchPath(d,v);ctx.beginPath();pts.forEach(function(pt,i){if(i===0)ctx.moveTo(X(pt.x),Y(pt.z));else ctx.lineTo(X(pt.x),Y(pt.z));});ctx.stroke();}});
   /* Türme */
   ctx.fillStyle='#fff2cf';
   S.towers.forEach(function(t){ctx.fillRect(X(t.x)-2.5,Y(t.z)-2.5,5,5);});
   /* Gegner */
   S.enemies.forEach(function(e){ctx.fillStyle='#ff5030';ctx.beginPath();ctx.arc(X(e.x),Y(e.z),3,0,7);ctx.fill();});
+  if(S.hero){ctx.fillStyle='#ffe970';ctx.beginPath();ctx.arc(X(S.hero.x),Y(S.hero.z),4.5,0,7);ctx.fill();ctx.strokeStyle='#241a05';ctx.stroke();}
   /* Kamera-Rahmen */
   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.5;
   var vw=cam.dist*1.15*u;
@@ -1006,7 +1280,9 @@ $('btnPanelToggle').addEventListener('click',function(){$('panel').classList.tog
 if(innerWidth<=760)$('panel').classList.add('collapsed');
 $('btnStart').addEventListener('click',function(){
   $('menuOverlay').hidden=true;
-  if(!S.started){S.started=true;toast('Baue Türme an den Schluchten und starte Welle 1!');}
+  S.diff=selectedDiff;S.gold=DIFFS[selectedDiff].startGold;
+  if(!S.started){S.started=true;toast('Schwierigkeit: '+DIFFS[selectedDiff].name+' – baue Türme & Held, dann Welle 1 von '+TOTAL_WAVES+'!');}
+  updateHUD();updatePanel();drawBuildBar();
 });
 $('btnReset').addEventListener('click',function(){
   try{localStorage.removeItem(BEST_KEY);}catch(e){}
@@ -1028,8 +1304,9 @@ document.addEventListener('keydown',function(ev){
   else if(ev.key==='q'||ev.key==='Q'){cam.az+=0.3;}
   else if(ev.key==='e'||ev.key==='E'){cam.az-=0.3;}
   else if(ev.key==='Escape'){deselect();}
-  else if(['1','2','3','4'].indexOf(ev.key)>=0){
+  else if(['1','2','3','4','5','6'].indexOf(ev.key)>=0){
     var key=TOWER_KEYS[Number(ev.key)-1];
+    if(TOWERS[key].ult&&!S.ult){toast('🔒 Ultimate-Turm gesperrt – erst Ultimate-Technologie erforschen.');return;}
     S.buildSel=(S.buildSel===key)?null:key;S.selTower=null;hideRange();drawBuildBar();renderInspector();
   }
 });
@@ -1039,8 +1316,10 @@ addEventListener('resize',function(){
 });
 
 /* ================= START ================= */
+S.diff=selectedDiff;S.gold=DIFFS[selectedDiff].startGold;
 buildWorld();
 resetCam();
+renderDiffs();
 showBest();
 updateHUD();updatePanel();drawBuildBar();
 loop();
